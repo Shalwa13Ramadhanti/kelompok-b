@@ -10,3 +10,4 @@ simulasi pengerjaan tugas kelompok
 4. .[Arum](https://github.com/Arumsals)
 
 ## Link Aplikasi Streamlit
+Aplikasi tugas kelompok dapat diakses .[di sini](https://kelompok-b.streamlit.app)
