@@ -229,3 +229,17 @@ div[data-testid="stNumberInput"] input {
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
     background-color: transparent !important;
+    font-weight: 600 !important;
+}
+
+div[data-testid="stNumberInput"] button {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* Hide default Streamlit footer */
+footer { visibility: hidden; }
+.stDataFrame { border-radius: 15px; overflow: hidden; }
+</style>
+""", unsafe_allow_html=True)
