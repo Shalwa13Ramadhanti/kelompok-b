@@ -6,14 +6,15 @@
 # Distributed under terms of the MIT license.
 
 """
-
+Page 1 - Home / Beranda
+Proyek Kelompok B | BI Rate Indonesia (ELA6105)
 """
 
 import streamlit as st
 
 try:
     st.set_page_config(
-        page_title="Proyek Kelompok 007 | BI Rate Indonesia",
+        page_title="Proyek Kelompok B | BI Rate Indonesia",
         page_icon="📈",
         layout="wide",
         initial_sidebar_state="expanded",
@@ -29,32 +30,71 @@ def render_html(html: str) -> None:
 
 
 # ==============================================================================
-# CUSTOM CSS (TEMA GRADASI PASTEL MODERN & RAPI)
+# CUSTOM CSS (COLOR PALETTE PASTEL SESUAI SCREENSHOT)
 # ==============================================================================
 render_html(
     """
     <style>
+        /* Background utama bersih */
         .stApp {
-            background: linear-gradient(135deg, #EEF6FF 0%, #FDF2F8 50%, #F0FDF4 100%);
+            background-color: #FFFFFF;
+            color: #2D3748;
         }
+        /* Background Sidebar */
+        [data-testid="stSidebar"] {
+            background-color: #F4F5FA;
+            border-right: 1px solid #E5E9F2;
+        }
+        /* Panel Kontrol di Sidebar */
+        .sidebar-panel {
+            background: linear-gradient(135deg, #ECE8F8 0%, #F4F5FA 100%);
+            border: 1px solid #E2DEF0;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-top: 10px;
+            margin-bottom: 14px;
+        }
+        .sidebar-panel-label {
+            font-size: 0.70rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: #6B7280;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .sidebar-panel-title {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: #2D3748;
+            margin-bottom: 2px;
+        }
+        .sidebar-panel-desc {
+            font-size: 0.80rem;
+            color: #64748B;
+            margin: 0;
+        }
+
+        /* Judul Halaman */
         .page-title {
-            font-size: 2.3rem;
+            font-size: 2.2rem;
             font-weight: 800;
-            color: #1E293B;
+            color: #2D3748;
             margin: 0 0 0.15rem 0;
         }
         .page-subtitle {
-            font-size: 1rem;
-            color: #64748B;
-            margin: 0 0 1.4rem 0;
+            font-size: 0.98rem;
+            color: #5A6577;
+            margin: 0 0 1.3rem 0;
         }
+
+        /* Hero Banner Gradient (Lavender ke Mint) */
         .hero-card {
             position: relative;
-            background: linear-gradient(125deg, #DCEBFF 0%, #F5E1FD 52%, #FFE8D6 100%);
-            border-radius: 26px;
-            padding: 2.6rem 2.8rem;
-            box-shadow: 0 18px 40px rgba(99, 102, 241, 0.12);
-            border: 1px solid rgba(255, 255, 255, 0.85);
+            background: linear-gradient(120deg, #E8E2F4 0%, #EDF2F8 50%, #E1F2EA 100%);
+            border-radius: 22px;
+            padding: 2.4rem 2.6rem;
+            box-shadow: 0 10px 28px rgba(45, 55, 72, 0.05);
+            border: 1px solid #E6EBF2;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
@@ -68,177 +108,212 @@ render_html(
         .badge {
             display: inline-block;
             background: rgba(255, 255, 255, 0.88);
-            color: #475569;
-            font-size: 0.78rem;
+            color: #4B5563;
+            font-size: 0.75rem;
             font-weight: 700;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.07em;
             text-transform: uppercase;
-            padding: 0.42rem 1rem;
+            padding: 0.38rem 0.95rem;
             border-radius: 999px;
-            margin-bottom: 1rem;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+            margin-bottom: 0.95rem;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
         }
         .hero-content h1 {
-            font-size: 3rem;
+            font-size: 2.8rem;
             font-weight: 800;
             line-height: 1.12;
-            color: #0F172A;
-            margin: 0 0 0.9rem 0;
+            color: #1A202C;
+            margin: 0 0 0.85rem 0;
         }
         .hero-content p {
-            font-size: 1.03rem;
+            font-size: 1rem;
             line-height: 1.65;
-            color: #475569;
+            color: #4A5568;
             margin: 0;
         }
         .floating {
             background: rgba(255, 255, 255, 0.92);
-            border-radius: 20px;
-            padding: 1.4rem 2rem;
-            min-width: 230px;
+            border-radius: 18px;
+            padding: 1.3rem 1.8rem;
+            min-width: 220px;
             text-align: center;
-            box-shadow: 0 14px 30px rgba(79, 70, 229, 0.14);
-            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 8px 22px rgba(45, 55, 72, 0.06);
+            border: 1px solid #E6EBF2;
         }
         .floating span {
             display: block;
-            font-size: 0.78rem;
+            font-size: 0.74rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.06em;
-            color: #6366F1;
-            margin-bottom: 0.35rem;
+            color: #6B7FD7;
+            margin-bottom: 0.3rem;
         }
         .floating strong {
             display: block;
-            font-size: 1.85rem;
+            font-size: 1.8rem;
             font-weight: 800;
-            color: #0F172A;
+            color: #1A202C;
         }
+
+        /* Section Title */
         .section-title {
             display: inline-block;
-            background: linear-gradient(90deg, #FFFFFF, #EFF6FF);
-            color: #0F172A;
-            border-left: 5px solid #6366F1;
-            padding: 0.5rem 1.1rem;
+            background: #EEF1F7;
+            color: #2D3748;
+            border-left: 5px solid #6B7FD7;
+            padding: 0.48rem 1.1rem;
             border-radius: 10px;
-            font-size: 1.15rem;
+            font-size: 1.1rem;
             font-weight: 800;
-            margin: 1.2rem 0 0.9rem 0;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+            margin: 1.3rem 0 0.9rem 0;
         }
+
+        /* Info Card & Pastel Variants */
         .info-card {
-            background: rgba(255, 255, 255, 0.9);
-            border-radius: 18px;
-            padding: 1.35rem 1.5rem;
-            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.95);
+            background: #F8FAFC;
+            border-radius: 16px;
+            padding: 1.3rem 1.45rem;
+            box-shadow: 0 2px 10px rgba(45, 55, 72, 0.03);
+            border: 1px solid #E5E9F2;
             height: 100%;
             margin-bottom: 0.8rem;
         }
+        .card-blue   { background-color: #DCE8F7; border-color: rgba(255, 255, 255, 0.7); }
+        .card-purple { background-color: #EAE0F5; border-color: rgba(255, 255, 255, 0.7); }
+        .card-green  { background-color: #DDF2E8; border-color: rgba(255, 255, 255, 0.7); }
+        .card-peach  { background-color: #F9E6DC; border-color: rgba(255, 255, 255, 0.7); }
+
         .info-card h3 {
-            font-size: 1.05rem;
+            font-size: 1.02rem;
             font-weight: 700;
-            color: #1E293B;
+            color: #1A202C;
             margin: 0 0 0.45rem 0;
         }
         .info-card p {
-            font-size: 0.92rem;
-            color: #475569;
+            font-size: 0.91rem;
+            color: #4A5568;
             line-height: 1.6;
             margin: 0;
         }
+
+        /* Highlight Box (Pastel Peach & Mint agar harmonis) */
         .highlight-box {
             border-radius: 18px;
             padding: 1.4rem 1.6rem;
-            color: #FFFFFF;
-            box-shadow: 0 10px 22px rgba(15, 23, 42, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 4px 14px rgba(45, 55, 72, 0.04);
             height: 100%;
             margin-bottom: 0.8rem;
         }
         .highlight-box h4 {
-            font-size: 1.1rem;
+            font-size: 1.08rem;
             font-weight: 800;
-            margin: 0 0 0.6rem 0;
-            color: #FFFFFF;
+            margin: 0 0 0.65rem 0;
+            color: #1A202C;
         }
         .highlight-box ul {
             margin: 0;
             padding-left: 1.2rem;
-            font-size: 0.92rem;
+            font-size: 0.91rem;
             line-height: 1.65;
+            color: #374151;
         }
-        .bg-up { background: linear-gradient(135deg, #E11D48, #F97316); }
-        .bg-down { background: linear-gradient(135deg, #059669, #0EA5E9); }
+        .bg-up { background: #F9E6DC; }   /* Peach pastel */
+        .bg-down { background: #DDF2E8; } /* Mint pastel */
+
+        /* Step Card */
         .step-card {
             background: #FFFFFF;
             border-radius: 16px;
             padding: 1.15rem 1.2rem;
-            border-top: 5px solid #6366F1;
-            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+            border: 1px solid #E5E9F2;
+            border-top: 5px solid #9FAEEB;
+            box-shadow: 0 4px 12px rgba(45, 55, 72, 0.03);
             text-align: center;
             height: 100%;
             margin-bottom: 0.8rem;
         }
+        .step-blue   { border-top-color: #9BBCE6; }
+        .step-purple { border-top-color: #C2A8E3; }
+        .step-green  { border-top-color: #93D3B5; }
+        .step-peach  { border-top-color: #F0BFA6; }
+
         .step-num {
             display: inline-block;
-            background: #EEF2FF;
-            color: #4F46E5;
-            font-weight: 800;
-            font-size: 0.82rem;
-            padding: 0.25rem 0.7rem;
+            background: #EEF1F7;
+            color: #374151;
+            font-weight: 700;
+            font-size: 0.78rem;
+            padding: 0.25rem 0.75rem;
             border-radius: 999px;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.55rem;
         }
         .step-card h4 {
             font-size: 0.98rem;
             font-weight: 700;
-            color: #0F172A;
+            color: #1A202C;
             margin: 0 0 0.35rem 0;
         }
         .step-card p {
             font-size: 0.85rem;
-            color: #64748B;
+            color: #5A6577;
             line-height: 1.5;
             margin: 0;
         }
+
+        /* Glossary Card */
         .glossary-card {
-            background: #FFFFFF;
-            border-left: 4px solid #0EA5E9;
+            background: #F4F5FA;
+            border-left: 4px solid #9FAEEB;
             border-radius: 12px;
             padding: 0.95rem 1.1rem;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
             margin-bottom: 0.75rem;
             height: 100%;
         }
         .glossary-card strong {
             display: block;
-            color: #0F172A;
-            font-size: 0.96rem;
+            color: #1A202C;
+            font-size: 0.95rem;
             margin-bottom: 0.25rem;
         }
         .glossary-card span {
-            font-size: 0.87rem;
-            color: #475569;
+            font-size: 0.86rem;
+            color: #4A5568;
             line-height: 1.5;
         }
+
         .footer-note {
             text-align: center;
-            font-size: 0.85rem;
-            color: #64748B;
-            padding: 1.5rem 0 0.5rem 0;
+            font-size: 0.84rem;
+            color: #5A6577;
+            padding: 1.6rem 0 0.5rem 0;
         }
     </style>
     """
 )
 
 # ==============================================================================
+# PANEL KONTROL SIDEBAR
+# ==============================================================================
+with st.sidebar:
+    render_html(
+        """
+        <div class="sidebar-panel">
+            <div class="sidebar-panel-label">PANEL KONTROL • PAGE 1</div>
+            <div class="sidebar-panel-title">📋 Beranda BI Rate</div>
+            <p class="sidebar-panel-desc">Ringkasan konsep, mekanisme transmisi, dan panduan navigasi dashboard.</p>
+        </div>
+        """
+    )
+
+# ==============================================================================
 # 1. HEADER & HERO SECTION
 # ==============================================================================
 render_html(
     """
-    <div class="page-title">Proyek Kelompok 007</div>
-    <div class="page-subtitle">Aplikasi Streamlit Kelompok 007 • Ekonomi Moneter</div>
+    <div class="page-title">Proyek Kelompok B</div>
+    <div class="page-subtitle">Aplikasi Streamlit Kelompok B • Ekonomi Moneter (ELA6105)</div>
     """
 )
 
@@ -246,7 +321,7 @@ render_html(
     """
     <div class="hero-card">
         <div class="hero-content">
-            <div class="badge">✦ MONETARY ECONOMICS DASHBOARD</div>
+            <div class="badge">PAGE 1 • MONETARY ECONOMICS DASHBOARD</div>
             <h1>BI Rate<br>Indonesia.</h1>
             <p>
                 Memahami pergerakan suku bunga acuan Bank Indonesia, mekanisme kebijakan moneter,
@@ -285,7 +360,7 @@ c1, c2, c3 = st.columns(3)
 with c1:
     render_html(
         """
-        <div class="info-card">
+        <div class="info-card card-blue">
             <h3>🎯 Menjaga Stabilitas Harga</h3>
             <p>Mengendalikan laju <strong>inflasi</strong> agar tetap berada dalam rentang sasaran yang ditetapkan pemerintah bersama Bank Indonesia sehingga daya beli masyarakat terjaga.</p>
         </div>
@@ -294,7 +369,7 @@ with c1:
 with c2:
     render_html(
         """
-        <div class="info-card">
+        <div class="info-card card-purple">
             <h3>💱 Menjaga Stabilitas Rupiah</h3>
             <p>Menjaga daya tarik aset keuangan domestik agar nilai tukar <strong>Rupiah (IDR)</strong> tetap stabil terhadap mata uang asing di tengah dinamika ekonomi global.</p>
         </div>
@@ -303,7 +378,7 @@ with c2:
 with c3:
     render_html(
         """
-        <div class="info-card">
+        <div class="info-card card-green">
             <h3>🚀 Mendorong Pertumbuhan Ekonomi</h3>
             <p>Menyeimbangkan kestabilan makroekonomi dengan ruang pertumbuhan kredit, konsumsi rumah tangga, dan investasi sektor riil secara berkelanjutan.</p>
         </div>
@@ -323,7 +398,7 @@ s1, s2, s3, s4 = st.columns(4)
 with s1:
     render_html(
         """
-        <div class="step-card">
+        <div class="step-card step-blue">
             <div class="step-num">Tahap 1</div>
             <h4>Keputusan RDG BI</h4>
             <p>Bank Indonesia menaikkan, menahan, atau menurunkan BI-Rate sesuai kondisi inflasi dan global.</p>
@@ -333,7 +408,7 @@ with s1:
 with s2:
     render_html(
         """
-        <div class="step-card">
+        <div class="step-card step-purple">
             <div class="step-num">Tahap 2</div>
             <h4>Pasar Uang & Bank</h4>
             <p>Suku bunga pasar uang antarbank (PUAB), deposito, dan bunga kredit perbankan ikut menyesuaikan.</p>
@@ -343,7 +418,7 @@ with s2:
 with s3:
     render_html(
         """
-        <div class="step-card">
+        <div class="step-card step-green">
             <div class="step-num">Tahap 3</div>
             <h4>Konsumsi & Investasi</h4>
             <p>Masyarakat dan pelaku usaha menyesuaikan keputusan menabung, meminjam, berbelanja, dan berinvestasi.</p>
@@ -353,7 +428,7 @@ with s3:
 with s4:
     render_html(
         """
-        <div class="step-card">
+        <div class="step-card step-peach">
             <div class="step-num">Tahap 4</div>
             <h4>Inflasi & Kurs Rupiah</h4>
             <p>Permintaan agregat dan arus modal bergerak, membentuk keseimbangan baru pada inflasi dan nilai tukar.</p>
@@ -405,7 +480,7 @@ t1, t2, t3 = st.columns(3)
 with t1:
     render_html(
         """
-        <div class="info-card">
+        <div class="info-card card-blue">
             <h3>📌 Era BI Rate (2005 – 2016)</h3>
             <p>Digunakan sebagai suku bunga kebijakan utama yang berorientasi pada instrumen bertenor 12 bulan untuk memberi sinyal kebijakan moneter.</p>
         </div>
@@ -414,7 +489,7 @@ with t1:
 with t2:
     render_html(
         """
-        <div class="info-card">
+        <div class="info-card card-purple">
             <h3>🔄 Era BI 7-Day Reverse Repo Rate (2016 – 2023)</h3>
             <p>Mulai berlaku 19 Agustus 2016. Tenor dipersingkat menjadi 7 hari agar transmisi suku bunga kebijakan ke pasar uang dan perbankan jauh lebih cepat.</p>
         </div>
@@ -423,7 +498,7 @@ with t2:
 with t3:
     render_html(
         """
-        <div class="info-card">
+        <div class="info-card card-peach">
             <h3>✨ Era BI-Rate (Akhir 2023 – Sekarang)</h3>
             <p>Sejak 21 Desember 2023, penamaan resmi disederhanakan kembali menjadi <strong>BI-Rate</strong> agar lebih ringkas dan mudah dipahami publik, tanpa mengubah substansi tenor 7 hari.</p>
         </div>
@@ -517,7 +592,7 @@ with st.expander("❓ Bagaimana cara menggunakan dashboard ini?"):
 render_html(
     """
     <div class="footer-note">
-        <strong>Proyek Kelompok 007</strong> • Dashboard Ekonomi Moneter & Kurs Bank Indonesia • Dibangun dengan Streamlit
+        <strong>Proyek Kelompok B</strong> • Dashboard Ekonomi Moneter & Kurs Bank Indonesia • Dibangun dengan Streamlit
     </div>
     """
 )
