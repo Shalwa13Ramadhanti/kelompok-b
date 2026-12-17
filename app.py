@@ -415,10 +415,10 @@ def page_profil():
     """, unsafe_allow_html=True)
 
     anggota = [
-        ("Anggota 1", "Koordinator & Analisis Data", "NIM: 0220024xxxxx"),
-        ("Anggota 2", "Pengolahan Dataset & Python", "NIM: 0220024xxxxx"),
-        ("Anggota 3", "Visualisasi & Desain UI", "NIM: 0220024xxxxx"),
-        ("Anggota 4", "Dokumentasi & Laporan", "NIM: 0220024xxxxx"),
+        ("Cheryll Zahra Sofiarossa", "Koordinator & Analisis Data", "NIM: 021002401012"),
+        ("Putri Shalwa Ramadhanti", "Pengolahan Dataset & Python", "NIM: 021002401006"),
+        ("Nayla Syawal Leva Mbolik", "Visualisasi & Desain UI", "NIM: 021002401005"),
+        ("Arum Salsabila Putri", "Dokumentasi & Laporan", "NIM: 021002405004"),
     ]
 
     col1, col2 = st.columns(2)

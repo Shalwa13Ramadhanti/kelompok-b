@@ -6,7 +6,7 @@
 # Distributed under terms of the MIT license.
 
 """
-Page 1 - Home / Beranda
+Page 1 - Home / Beranda (Materi Lengkap)
 Proyek Kelompok B | BI Rate Indonesia (ELA6105)
 """
 
@@ -30,22 +30,19 @@ def render_html(html: str) -> None:
 
 
 # ==============================================================================
-# CUSTOM CSS (COLOR PALETTE PASTEL SESUAI SCREENSHOT)
+# CUSTOM CSS (COLOR PALETTE PASTEL)
 # ==============================================================================
 render_html(
     """
     <style>
-        /* Background utama bersih */
         .stApp {
             background-color: #FFFFFF;
             color: #2D3748;
         }
-        /* Background Sidebar */
         [data-testid="stSidebar"] {
             background-color: #F4F5FA;
             border-right: 1px solid #E5E9F2;
         }
-        /* Panel Kontrol di Sidebar */
         .sidebar-panel {
             background: linear-gradient(135deg, #ECE8F8 0%, #F4F5FA 100%);
             border: 1px solid #E2DEF0;
@@ -73,8 +70,6 @@ render_html(
             color: #64748B;
             margin: 0;
         }
-
-        /* Judul Halaman */
         .page-title {
             font-size: 2.2rem;
             font-weight: 800;
@@ -86,8 +81,6 @@ render_html(
             color: #5A6577;
             margin: 0 0 1.3rem 0;
         }
-
-        /* Hero Banner Gradient (Lavender ke Mint) */
         .hero-card {
             position: relative;
             background: linear-gradient(120deg, #E8E2F4 0%, #EDF2F8 50%, #E1F2EA 100%);
@@ -155,8 +148,6 @@ render_html(
             font-weight: 800;
             color: #1A202C;
         }
-
-        /* Section Title */
         .section-title {
             display: inline-block;
             background: #EEF1F7;
@@ -166,10 +157,8 @@ render_html(
             border-radius: 10px;
             font-size: 1.1rem;
             font-weight: 800;
-            margin: 1.3rem 0 0.9rem 0;
+            margin: 1.4rem 0 0.9rem 0;
         }
-
-        /* Info Card & Pastel Variants */
         .info-card {
             background: #F8FAFC;
             border-radius: 16px;
@@ -177,34 +166,35 @@ render_html(
             box-shadow: 0 2px 10px rgba(45, 55, 72, 0.03);
             border: 1px solid #E5E9F2;
             height: 100%;
-            margin-bottom: 0.8rem;
+            margin-bottom: 0.85rem;
         }
         .card-blue   { background-color: #DCE8F7; border-color: rgba(255, 255, 255, 0.7); }
         .card-purple { background-color: #EAE0F5; border-color: rgba(255, 255, 255, 0.7); }
         .card-green  { background-color: #DDF2E8; border-color: rgba(255, 255, 255, 0.7); }
         .card-peach  { background-color: #F9E6DC; border-color: rgba(255, 255, 255, 0.7); }
-
         .info-card h3 {
             font-size: 1.02rem;
             font-weight: 700;
             color: #1A202C;
             margin: 0 0 0.45rem 0;
         }
-        .info-card p {
+        .info-card p, .info-card ul {
             font-size: 0.91rem;
             color: #4A5568;
-            line-height: 1.6;
+            line-height: 1.62;
             margin: 0;
         }
-
-        /* Highlight Box (Pastel Peach & Mint agar harmonis) */
+        .info-card ul {
+            padding-left: 1.2rem;
+            margin-top: 0.35rem;
+        }
         .highlight-box {
             border-radius: 18px;
             padding: 1.4rem 1.6rem;
             border: 1px solid rgba(255, 255, 255, 0.8);
             box-shadow: 0 4px 14px rgba(45, 55, 72, 0.04);
             height: 100%;
-            margin-bottom: 0.8rem;
+            margin-bottom: 0.85rem;
         }
         .highlight-box h4 {
             font-size: 1.08rem;
@@ -219,10 +209,9 @@ render_html(
             line-height: 1.65;
             color: #374151;
         }
-        .bg-up { background: #F9E6DC; }   /* Peach pastel */
-        .bg-down { background: #DDF2E8; } /* Mint pastel */
-
-        /* Step Card */
+        .bg-up { background: #F9E6DC; }
+        .bg-down { background: #DDF2E8; }
+        .bg-hold { background: #DCE8F7; }
         .step-card {
             background: #FFFFFF;
             border-radius: 16px;
@@ -232,13 +221,12 @@ render_html(
             box-shadow: 0 4px 12px rgba(45, 55, 72, 0.03);
             text-align: center;
             height: 100%;
-            margin-bottom: 0.8rem;
+            margin-bottom: 0.85rem;
         }
         .step-blue   { border-top-color: #9BBCE6; }
         .step-purple { border-top-color: #C2A8E3; }
         .step-green  { border-top-color: #93D3B5; }
         .step-peach  { border-top-color: #F0BFA6; }
-
         .step-num {
             display: inline-block;
             background: #EEF1F7;
@@ -261,8 +249,6 @@ render_html(
             line-height: 1.5;
             margin: 0;
         }
-
-        /* Glossary Card */
         .glossary-card {
             background: #F4F5FA;
             border-left: 4px solid #9FAEEB;
@@ -282,7 +268,6 @@ render_html(
             color: #4A5568;
             line-height: 1.5;
         }
-
         .footer-note {
             text-align: center;
             font-size: 0.84rem;
@@ -302,7 +287,7 @@ with st.sidebar:
         <div class="sidebar-panel">
             <div class="sidebar-panel-label">PANEL KONTROL • PAGE 1</div>
             <div class="sidebar-panel-title">📋 Beranda BI Rate</div>
-            <p class="sidebar-panel-desc">Ringkasan konsep, mekanisme transmisi, dan panduan navigasi dashboard.</p>
+            <p class="sidebar-panel-desc">Landasan teori, transmisi moneter, sejarah, dan dampak BI-Rate.</p>
         </div>
         """
     )
@@ -324,9 +309,9 @@ render_html(
             <div class="badge">PAGE 1 • MONETARY ECONOMICS DASHBOARD</div>
             <h1>BI Rate<br>Indonesia.</h1>
             <p>
-                Memahami pergerakan suku bunga acuan Bank Indonesia, mekanisme kebijakan moneter,
-                serta dampaknya terhadap inflasi, perbankan, dan stabilitas nilai tukar Rupiah
-                melalui visualisasi data yang interaktif.
+                Memahami pergerakan suku bunga acuan Bank Indonesia, kerangka kebijakan moneter,
+                mekanisme transmisi, hingga dampaknya terhadap inflasi, perbankan, nilai tukar Rupiah,
+                dan pertumbuhan ekonomi nasional.
             </p>
         </div>
         <div class="floating">
@@ -338,9 +323,9 @@ render_html(
 )
 
 # ==============================================================================
-# 2. PENGERTIAN & TUJUAN BI RATE
+# 2. PENGERTIAN & TUJUAN UTAMA BI-RATE
 # ==============================================================================
-render_html('<div class="section-title">1. Apa Itu BI Rate?</div>')
+render_html('<div class="section-title">1. Apa Itu BI-Rate?</div>')
 
 render_html(
     """
@@ -349,7 +334,7 @@ render_html(
             <strong>BI-Rate</strong> adalah suku bunga kebijakan (<em>policy rate</em>) yang mencerminkan
             sikap atau <em>stance</em> kebijakan moneter yang ditetapkan oleh <strong>Bank Indonesia (BI)</strong>
             dan diumumkan secara berkala kepada publik melalui <strong>Rapat Dewan Gubernur (RDG)</strong> setiap bulan.
-            Suku bunga ini menjadi acuan utama bagi perbankan nasional dalam menentukan suku bunga simpanan
+            Suku bunga ini berfungsi sebagai acuan utama bagi perbankan nasional dalam menentukan suku bunga simpanan
             (deposito/tabungan) maupun suku bunga pinjaman (kredit rumah, kendaraan, dan modal usaha).
         </p>
     </div>
@@ -362,7 +347,7 @@ with c1:
         """
         <div class="info-card card-blue">
             <h3>🎯 Menjaga Stabilitas Harga</h3>
-            <p>Mengendalikan laju <strong>inflasi</strong> agar tetap berada dalam rentang sasaran yang ditetapkan pemerintah bersama Bank Indonesia sehingga daya beli masyarakat terjaga.</p>
+            <p>Mengendalikan laju <strong>inflasi</strong> agar tetap berada dalam rentang sasaran pemerintah dan Bank Indonesia sehingga daya beli masyarakat tetap terjaga.</p>
         </div>
         """
     )
@@ -371,7 +356,7 @@ with c2:
         """
         <div class="info-card card-purple">
             <h3>💱 Menjaga Stabilitas Rupiah</h3>
-            <p>Menjaga daya tarik aset keuangan domestik agar nilai tukar <strong>Rupiah (IDR)</strong> tetap stabil terhadap mata uang asing di tengah dinamika ekonomi global.</p>
+            <p>Menjaga daya tarik aset keuangan domestik agar nilai tukar <strong>Rupiah (IDR)</strong> tetap stabil terhadap mata uang asing di tengah gejolak ekonomi global.</p>
         </div>
         """
     )
@@ -389,10 +374,7 @@ with c3:
 # 3. MEKANISME TRANSMISI KEBIJAKAN MONETER
 # ==============================================================================
 render_html('<div class="section-title">2. Mekanisme Transmisi Kebijakan Moneter</div>')
-
-st.caption(
-    "Bagaimana perubahan BI-Rate pada akhirnya memengaruhi harga barang di pasar dan pertumbuhan ekonomi?"
-)
+st.caption("Bagaimana perubahan BI-Rate pada akhirnya memengaruhi harga barang di pasar dan pertumbuhan ekonomi?")
 
 s1, s2, s3, s4 = st.columns(4)
 with s1:
@@ -401,7 +383,7 @@ with s1:
         <div class="step-card step-blue">
             <div class="step-num">Tahap 1</div>
             <h4>Keputusan RDG BI</h4>
-            <p>Bank Indonesia menaikkan, menahan, atau menurunkan BI-Rate sesuai kondisi inflasi dan global.</p>
+            <p>BI menaikkan, menahan, atau menurunkan BI-Rate sesuai kondisi inflasi, kurs, dan ekonomi global.</p>
         </div>
         """
     )
@@ -437,44 +419,135 @@ with s4:
     )
 
 # ==============================================================================
-# 4. DAMPAK KENAIKAN VS PENURUNAN BI RATE
+# 4. TIGA ARAH KEBIJAKAN: NAIK, TAHAN, TURUN
 # ==============================================================================
-render_html('<div class="section-title">3. Dampak Kenaikan vs Penurunan BI Rate</div>')
+render_html('<div class="section-title">3. Dampak Kenaikan, Penahanan, vs Penurunan BI-Rate</div>')
 
-d_left, d_right = st.columns(2)
-with d_left:
+d1, d2, d3 = st.columns(3)
+with d1:
     render_html(
         """
         <div class="highlight-box bg-up">
-            <h4>🔺 Ketika BI-Rate Naik (Kebijakan Ketat / Hawkish)</h4>
+            <h4>🔺 BI-Rate Naik (Hawkish)</h4>
             <ul>
-                <li><strong>Bunga tabungan & deposito naik:</strong> masyarakat lebih terdorong untuk menabung.</li>
-                <li><strong>Bunga kredit naik:</strong> biaya cicilan dan pinjaman usaha menjadi lebih mahal.</li>
-                <li><strong>Inflasi terkendali:</strong> laju konsumsi melambat sehingga tekanan kenaikan harga mereda.</li>
-                <li><strong>Rupiah cenderung menguat:</strong> imbal hasil aset domestik lebih menarik bagi investor.</li>
+                <li><strong>Bunga tabungan & deposito naik:</strong> masyarakat lebih terdorong menabung.</li>
+                <li><strong>Bunga kredit naik:</strong> biaya cicilan dan pinjaman usaha lebih mahal.</li>
+                <li><strong>Inflasi terkendali:</strong> konsumsi melambat sehingga tekanan harga mereda.</li>
+                <li><strong>Rupiah cenderung menguat:</strong> aset domestik lebih menarik bagi investor asing.</li>
             </ul>
         </div>
         """
     )
-with d_right:
+with d2:
+    render_html(
+        """
+        <div class="highlight-box bg-hold">
+            <h4>➖ BI-Rate Ditahan (Netral)</h4>
+            <ul>
+                <li><strong>Stabilitas terjaga:</strong> ekonomi dinilai berada di jalur keseimbangan.</li>
+                <li><strong>Menunggu data lanjutan:</strong> BI memantau inflasi domestik dan suku bunga global (The Fed).</li>
+                <li><strong>Kepastian bisnis:</strong> pelaku usaha dapat merencanakan investasi tanpa lonjakan biaya mendadak.</li>
+            </ul>
+        </div>
+        """
+    )
+with d3:
     render_html(
         """
         <div class="highlight-box bg-down">
-            <h4>🔻 Ketika BI-Rate Turun (Kebijakan Longgar / Dovish)</h4>
+            <h4>🔻 BI-Rate Turun (Dovish)</h4>
             <ul>
-                <li><strong>Bunga kredit lebih murah:</strong> mendorong pengajuan KPR, kredit kendaraan, dan ekspansi bisnis.</li>
-                <li><strong>Konsumsi & investasi meningkat:</strong> aktivitas ekonomi dan perputaran uang lebih cepat.</li>
-                <li><strong>Bunga simpanan menurun:</strong> insentif menabung berkurang dibanding berinvestasi di sektor riil.</li>
-                <li><strong>Perlu kewaspadaan kurs & inflasi:</strong> jika terlalu longgar, harga barang bisa cepat naik.</li>
+                <li><strong>Bunga kredit lebih murah:</strong> mendorong KPR, kredit kendaraan, dan ekspansi usaha.</li>
+                <li><strong>Konsumsi & investasi naik:</strong> perputaran uang dan pertumbuhan ekonomi lebih cepat.</li>
+                <li><strong>Bunga simpanan turun:</strong> insentif menabung berkurang dibanding investasi riil.</li>
+                <li><strong>Waspada kurs & inflasi:</strong> jika terlalu longgar, harga barang bisa naik cepat.</li>
             </ul>
         </div>
         """
     )
 
 # ==============================================================================
-# 5. SEJARAH TRANSFORMASI SUKU BUNGA ACUAN BI
+# 5. FAKTOR YANG MEMENGARUHI KEPUTUSAN RDG BI
 # ==============================================================================
-render_html('<div class="section-title">4. Evolusi Nama & Kerangka Suku Bunga Acuan BI</div>')
+render_html('<div class="section-title">4. Faktor Penentu Keputusan BI-Rate</div>')
+
+f1, f2 = st.columns(2)
+with f1:
+    render_html(
+        """
+        <div class="info-card card-blue">
+            <h3>🏠 Faktor Domestik (Dalam Negeri)</h3>
+            <ul>
+                <li><strong>Ekspektasi Inflasi:</strong> termasuk inflasi inti, pangan bergejolak (<em>volatile food</em>), dan harga yang diatur pemerintah (<em>administered prices</em>).</li>
+                <li><strong>Pertumbuhan Ekonomi:</strong> laju PDB, daya beli masyarakat, dan tingkat pengangguran.</li>
+                <li><strong>Kredit & Likuiditas Perbankan:</strong> pertumbuhan penyaluran kredit ke sektor produktif.</li>
+                <li><strong>Stabilitas Nilai Tukar Rupiah:</strong> tekanan permintaan valas untuk impor dan pembayaran utang luar negeri.</li>
+            </ul>
+        </div>
+        """
+    )
+with f2:
+    render_html(
+        """
+        <div class="info-card card-purple">
+            <h3>🌍 Faktor Global (Luar Negeri)</h3>
+            <ul>
+                <li><strong>Suku Bunga The Fed (AS):</strong> selisih bunga Indonesia vs AS menentukan arus modal asing (<em>capital inflow/outflow</em>).</li>
+                <li><strong>Harga Komoditas Dunia:</strong> perubahan harga minyak mentah, batu bara, dan pangan global.</li>
+                <li><strong>Ketegangan Geopolitik:</strong> konflik internasional yang mengganggu rantai pasok dan memicu risiko.</li>
+                <li><strong>Pertumbuhan Ekonomi Mitra Dagang:</strong> kondisi ekonomi AS, Tiongkok, dan kawasan Eropa.</li>
+            </ul>
+        </div>
+        """
+    )
+
+# ==============================================================================
+# 6. DAMPAK BI-RATE PADA KEHIDUPAN SEHARI-HARI
+# ==============================================================================
+render_html('<div class="section-title">5. Dampak BI-Rate di Kehidupan Sehari-hari</div>')
+
+l1, l2, l3, l4 = st.columns(4)
+with l1:
+    render_html(
+        """
+        <div class="info-card card-blue">
+            <h3>👨‍👩‍👧 Rumah Tangga</h3>
+            <p>Memengaruhi besaran cicilan <strong>KPR</strong>, kredit kendaraan, bunga kartu kredit, hingga imbal hasil tabungan dan deposito.</p>
+        </div>
+        """
+    )
+with l2:
+    render_html(
+        """
+        <div class="info-card card-purple">
+            <h3>🏢 Pelaku Usaha & UMKM</h3>
+            <p>Menentukan biaya pinjaman modal kerja, keputusan ekspansi pabrik, serta kemampuan merekrut tenaga kerja baru.</p>
+        </div>
+        """
+    )
+with l3:
+    render_html(
+        """
+        <div class="info-card card-green">
+            <h3>🏦 Perbankan</h3>
+            <p>Mengatur margin bunga bersih (<em>Net Interest Margin</em>), likuiditas antarbank, dan risiko kredit macet (NPL).</p>
+        </div>
+        """
+    )
+with l4:
+    render_html(
+        """
+        <div class="info-card card-peach">
+            <h3>📈 Investor & Pasar Modal</h3>
+            <p>Memengaruhi harga obligasi/SBN, daya tarik saham sektor properti & perbankan, serta nilai tukar valas.</p>
+        </div>
+        """
+    )
+
+# ==============================================================================
+# 7. EVOLUSI NAMA & KERANGKA SUKU BUNGA ACUAN BI
+# ==============================================================================
+render_html('<div class="section-title">6. Evolusi Nama & Kerangka Suku Bunga Acuan BI</div>')
 
 t1, t2, t3 = st.columns(3)
 with t1:
@@ -482,7 +555,7 @@ with t1:
         """
         <div class="info-card card-blue">
             <h3>📌 Era BI Rate (2005 – 2016)</h3>
-            <p>Digunakan sebagai suku bunga kebijakan utama yang berorientasi pada instrumen bertenor 12 bulan untuk memberi sinyal kebijakan moneter.</p>
+            <p>Suku bunga kebijakan utama yang berorientasi pada instrumen bertenor 12 bulan untuk memberi sinyal kebijakan moneter kepada pasar.</p>
         </div>
         """
     )
@@ -490,8 +563,8 @@ with t2:
     render_html(
         """
         <div class="info-card card-purple">
-            <h3>🔄 Era BI 7-Day Reverse Repo Rate (2016 – 2023)</h3>
-            <p>Mulai berlaku 19 Agustus 2016. Tenor dipersingkat menjadi 7 hari agar transmisi suku bunga kebijakan ke pasar uang dan perbankan jauh lebih cepat.</p>
+            <h3>🔄 Era BI-7DRR (2016 – 2023)</h3>
+            <p>Mulai berlaku 19 Agustus 2016. Tenor dipersingkat menjadi 7 hari (<em>BI 7-Day Reverse Repo Rate</em>) agar transmisi ke pasar uang dan perbankan jauh lebih cepat.</p>
         </div>
         """
     )
@@ -500,15 +573,15 @@ with t3:
         """
         <div class="info-card card-peach">
             <h3>✨ Era BI-Rate (Akhir 2023 – Sekarang)</h3>
-            <p>Sejak 21 Desember 2023, penamaan resmi disederhanakan kembali menjadi <strong>BI-Rate</strong> agar lebih ringkas dan mudah dipahami publik, tanpa mengubah substansi tenor 7 hari.</p>
+            <p>Sejak 21 Desember 2023, penamaan resmi disederhanakan kembali menjadi <strong>BI-Rate</strong> agar lebih mudah dipahami publik, tanpa mengubah substansi tenor 7 hari.</p>
         </div>
         """
     )
 
 # ==============================================================================
-# 6. GLOSARIUM / ISTILAH PENTING
+# 8. GLOSARIUM / ISTILAH PENTING
 # ==============================================================================
-render_html('<div class="section-title">5. Istilah Penting yang Perlu Diketahui</div>')
+render_html('<div class="section-title">7. Glosarium Istilah Penting</div>')
 
 g1, g2, g3 = st.columns(3)
 with g1:
@@ -564,9 +637,9 @@ with g3:
     )
 
 # ==============================================================================
-# 7. FAQ & PANDUAN NAVIGASI WEBSITE
+# 9. FAQ & PANDUAN NAVIGASI WEBSITE
 # ==============================================================================
-render_html('<div class="section-title">6. Pertanyaan Umum (FAQ) & Panduan Navigasi</div>')
+render_html('<div class="section-title">8. Pertanyaan Umum (FAQ) & Panduan Navigasi</div>')
 
 with st.expander("❓ Mengapa BI-Rate sangat memengaruhi kurs mata uang asing (seperti USD/IDR)?"):
     st.write(
