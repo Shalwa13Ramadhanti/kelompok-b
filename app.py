@@ -285,81 +285,155 @@ with st.sidebar:
 # ==========================================
 # 5. HALAMAN 1: HOME (OVERVIEW & 3D GAUGE)
 # ==========================================
+import os
+import numpy as np
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+
+
+@st.cache_data
+def load_bi_home_data(csv_path="bi.csv"):
+    candidates = [
+        csv_path,
+        os.path.join(os.path.dirname(__file__), "bi.csv"),
+        os.path.join(os.getcwd(), "bi.csv"),
+    ]
+    found_path = next((p for p in candidates if p and os.path.exists(p)), None)
+    if not found_path:
+        return pd.DataFrame()
+
+    raw = pd.read_csv(found_path)
+    raw["date_dt"] = pd.to_datetime(raw["date"], errors="coerce")
+    raw["value"] = pd.to_numeric(raw["value"], errors="coerce")
+    raw = raw.dropna(subset=["date_dt", "base", "quote", "type", "value"])
+
+    piv = raw.pivot_table(
+        index=["date", "date_dt", "base", "quote"],
+        columns="type",
+        values="value",
+        aggfunc="first"
+    ).reset_index()
+
+    if "buy" not in piv.columns or "sell" not in piv.columns:
+        return pd.DataFrame()
+
+    piv = piv.dropna(subset=["buy", "sell"]).copy()
+    piv["mid"] = (piv["buy"] + piv["sell"]) / 2.0
+    piv["spread"] = piv["sell"] - piv["buy"]
+    piv["spread_pct"] = np.where(piv["mid"] > 0, (piv["spread"] / piv["mid"]) * 100.0, 0.0)
+    piv = piv.sort_values(["base", "date_dt"]).reset_index(drop=True)
+    piv["daily_return_pct"] = piv.groupby("base")["mid"].pct_change() * 100.0
+    return piv
+
+
 def page_home():
     st.markdown("""
     <div class="hero-3d">
-        <span class="hero-badge">⚡ 3D Interactive Monetary Dashboard</span>
-        <h1 class="hero-title">Analisis Suku Bunga Acuan BI-Rate</h1>
-        <p class="hero-subtitle">Eksplorasi kebijakan moneter Bank Indonesia, transmisi suku bunga, inflasi, dan stabilitas nilai tukar dalam antarmuka 3D modern.</p>
+        <span class="hero-badge">⚡ 3D Interactive Exchange Rate Dashboard</span>
+        <h1 class="hero-title">Analisis Kurs Transaksi Bank Indonesia</h1>
+        <p class="hero-subtitle">Eksplorasi pergerakan nilai tukar harian (Buy, Sell, dan Mid) terhadap Rupiah dari data <b>bi.csv</b>, simulasi transaksi, tren MA-30, serta stabilitas kurs dalam antarmuka 3D modern.</p>
     </div>
     """, unsafe_allow_html=True)
 
-    # Metric Cards 3D
-    latest = df.iloc[-1]
-    prev = df.iloc[-2]
-    delta_bi = latest["BI_Rate (%)"] - prev["BI_Rate (%)"]
-    delta_label = "Stabil" if delta_bi == 0 else (f"▲ {delta_bi:+.2f}%" if delta_bi > 0 else f"▼ {delta_bi:.2f}%")
-    delta_class = "delta-stable" if delta_bi == 0 else ("delta-up" if delta_bi > 0 else "delta-down")
+    bi_df = load_bi_home_data("bi.csv")
+    if bi_df.empty:
+        st.warning("File `bi.csv` belum ditemukan di folder proyek. Pastikan `bi.csv` berada satu folder dengan `app.py` dan sudah di-push ke GitHub.")
+        return
 
+    currencies = sorted(bi_df["base"].unique().tolist())
+    default_idx = currencies.index("USD") if "USD" in currencies else 0
+
+    col_f1, col_f2 = st.columns([1.2, 1])
+    with col_f1:
+        curr = st.selectbox("Pilih Mata Uang (Base):", currencies, index=default_idx, key="home_curr")
+    sub = bi_df[bi_df["base"] == curr].sort_values("date_dt").reset_index(drop=True)
+    dates = sub["date"].tolist()
+
+    with col_f2:
+        sel_date = st.selectbox("Pilih Tanggal Acuan:", dates, index=len(dates) - 1, key="home_date")
+
+    idx = sub.index[sub["date"] == sel_date][0]
+    latest = sub.loc[idx]
+    prev = sub.loc[idx - 1] if idx > 0 else latest
+    ref_hist = sub.loc[idx - 252] if idx >= 252 else sub.iloc[0]
+
+    delta_mid = latest["mid"] - prev["mid"]
+    delta_pct = (delta_mid / prev["mid"] * 100.0) if prev["mid"] else 0.0
+    delta_label = "Stabil" if delta_mid == 0 else (f"▲ {delta_mid:+,.2f} ({delta_pct:+.2f}%)" if delta_mid > 0 else f"▼ {delta_mid:,.2f} ({delta_pct:.2f}%)")
+    delta_class = "delta-stable" if delta_mid == 0 else ("delta-up" if delta_mid > 0 else "delta-down")
+
+    # 1. Metric Cards 3D
     c1, c2, c3, c4 = st.columns(4)
     with c1:
         st.markdown(f"""
         <div class="card-3d">
-            <div class="card-label">BI-Rate Saat Ini</div>
-            <div class="card-value">{latest['BI_Rate (%)']:.2f}%</div>
-            <span class="card-delta {delta_class}">{delta_label} vs bulan lalu</span>
+            <div class="card-label">Kurs Tengah ({curr}/IDR)</div>
+            <div class="card-value">{latest['mid']:,.2f}</div>
+            <span class="card-delta {delta_class}">{delta_label} vs hari sblm</span>
         </div>
         """, unsafe_allow_html=True)
     with c2:
         st.markdown(f"""
         <div class="card-3d">
-            <div class="card-label">Deposit Facility</div>
-            <div class="card-value">{latest['Deposit_Facility (%)']:.2f}%</div>
-            <span class="card-delta delta-stable">Batas Bawah Koridor</span>
+            <div class="card-label">Kurs Beli (Buy)</div>
+            <div class="card-value">{latest['buy']:,.2f}</div>
+            <span class="card-delta delta-stable">Tanggal: {latest['date']}</span>
         </div>
         """, unsafe_allow_html=True)
     with c3:
         st.markdown(f"""
         <div class="card-3d">
-            <div class="card-label">Lending Facility</div>
-            <div class="card-value">{latest['Lending_Facility (%)']:.2f}%</div>
-            <span class="card-delta delta-up">Batas Atas Koridor</span>
+            <div class="card-label">Kurs Jual (Sell)</div>
+            <div class="card-value">{latest['sell']:,.2f}</div>
+            <span class="card-delta delta-up">Selisih Buy-Sell: {latest['spread']:,.2f}</span>
         </div>
         """, unsafe_allow_html=True)
     with c4:
         st.markdown(f"""
         <div class="card-3d">
-            <div class="card-label">Inflasi Tahunan (YoY)</div>
-            <div class="card-value">{latest['Inflasi_YoY (%)']:.2f}%</div>
-            <span class="card-delta delta-down">Target BI: 2.5% ± 1%</span>
+            <div class="card-label">Spread Jual-Beli (%)</div>
+            <div class="card-value">{latest['spread_pct']:.2f}%</div>
+            <span class="card-delta delta-down">Periode {sub['date'].min()} – {sub['date'].max()}</span>
         </div>
         """, unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    # Baris 2: 3D Gauge & Konsep BI-Rate
-    col_left, col_right = st.columns([1.2, 1])
+    # 2. 3D Gauge & Materi Konsep + Stabilitas Nilai Tukar
+    min_val = float(sub["mid"].min())
+    max_val = float(sub["mid"].max())
+    mean_val = float(sub["mid"].mean())
+    low_band = min_val + (max_val - min_val) / 3.0
+    high_band = min_val + 2.0 * (max_val - min_val) / 3.0
+
+    col_left, col_right = st.columns([1.15, 1])
     with col_left:
         st.markdown('<div class="glass-panel">', unsafe_allow_html=True)
-        st.subheader("🧭 Indikator Kebijakan Moneter (Gauge)")
+        st.subheader(f"🧭 Indikator Kurs Tengah {curr}/IDR (Gauge)")
         fig_gauge = go.Figure(go.Indicator(
             mode="gauge+number+delta",
-            value=latest["BI_Rate (%)"],
-            delta={"reference": df.iloc[-13]["BI_Rate (%)"], "increasing": {"color": "#fb7185"}, "decreasing": {"color": "#00f5a0"}},
-            number={"suffix": "%", "font": {"color": "#ffffff", "size": 46}},
-            title={"text": "Posisi BI-Rate vs Rata-rata Historis", "font": {"color": "#cbd5e1", "size": 16}},
+            value=float(latest["mid"]),
+            delta={
+                "reference": float(ref_hist["mid"]),
+                "valueformat": ",.2f",
+                "increasing": {"color": "#fb7185"},
+                "decreasing": {"color": "#00f5a0"}
+            },
+            number={"valueformat": ",.2f", "font": {"color": "#ffffff", "size": 36}},
+            title={"text": f"Posisi vs Rata-rata Historis ({mean_val:,.2f} IDR)", "font": {"color": "#cbd5e1", "size": 15}},
             gauge={
-                "axis": {"range": [2, 8], "tickcolor": "#ffffff"},
+                "axis": {"range": [min_val, max_val], "tickcolor": "#ffffff"},
                 "bar": {"color": "#00f5a0", "thickness": 0.35},
                 "bgcolor": "rgba(255,255,255,0.08)",
                 "borderwidth": 1,
                 "bordercolor": "rgba(255,255,255,0.25)",
                 "steps": [
-                    {"range": [2, 4], "color": "rgba(56, 189, 248, 0.35)"},
-                    {"range": [4, 5.5], "color": "rgba(0, 245, 160, 0.35)"},
-                    {"range": [5.5, 8], "color": "rgba(251, 113, 133, 0.35)"}
+                    {"range": [min_val, low_band], "color": "rgba(56, 189, 248, 0.35)"},
+                    {"range": [low_band, high_band], "color": "rgba(0, 245, 160, 0.35)"},
+                    {"range": [high_band, max_val], "color": "rgba(251, 113, 133, 0.35)"}
                 ],
-                "threshold": {"line": {"color": "#ffffff", "width": 4}, "thickness": 0.75, "value": 5.5}
+                "threshold": {"line": {"color": "#ffffff", "width": 4}, "thickness": 0.75, "value": mean_val}
             }
         ))
         fig_gauge.update_layout(
@@ -373,22 +447,114 @@ def page_home():
         st.markdown('</div>', unsafe_allow_html=True)
 
     with col_right:
-        st.markdown("""
+        st.markdown(f"""
         <div class="glass-panel" style="height: 100%;">
-            <h3>🏛️ Apa itu BI-Rate?</h3>
-            <p style="color:#cbd5e1; line-height:1.7;">
-                <b>BI-Rate</b> adalah suku bunga kebijakan yang mencerminkan sikap atau <i>stance</i> kebijakan moneter yang ditetapkan oleh <b>Bank Indonesia</b> dan diumumkan kepada publik setiap Rapat Dewan Gubernur (RDG) bulanan.
+            <h3>🏛️ Kurs Transaksi BI & Stabilitas Rupiah</h3>
+            <p style="color:#cbd5e1; line-height:1.65; font-size:0.93rem;">
+                <b>Kurs Transaksi Bank Indonesia</b> mencerminkan kurs jual dan beli valas terhadap IDR pada data <b>bi.csv</b> sebagai acuan pemantauan nilai tukar dan kondisi likuiditas pasar.
             </p>
-            <ul style="color:#e2e8f0; line-height:1.8;">
-                <li><b>Stabilitas Rupiah:</b> Menarik arus modal asing (capital inflow) saat suku bunga global tinggi.</li>
-                <li><b>Pengendalian Inflasi:</b> Menjaga ekspektasi inflasi tetap berada pada sasaran koridor.</li>
-                <li><b>Transmisi Perbankan:</b> Memengaruhi suku bunga deposito, KPR, dan kredit investasi.</li>
+            <ul style="color:#e2e8f0; line-height:1.75; font-size:0.9rem; padding-left:1.1rem;">
+                <li><b>Kurs Buy & Sell:</b> Kurs beli mencerminkan sisi permintaan valas/penawaran IDR dan kurs jual mencerminkan sebaliknya.</li>
+                <li><b>Lebar Spread:</b> Selisih (<i>Sell - Buy</i>) mengindikasikan rentang transaksi; spread yang melebar sering menyertai gejolak pasar.</li>
+                <li><b>Inflasi & Transmisi Ekonomi:</b> Pelemahan kurs berpotensi meningkatkan biaya barang impor (<i>imported inflation</i>) dan memengaruhi ekspektasi pasar.</li>
             </ul>
-            <p style="color:#6ee7b7; font-size:0.85rem; margin-top:1rem;">
-                💡 <i>Catatan: Dataset pada aplikasi ini adalah data simulasi edukatif untuk keperluan tugas kelompok ELA6105.</i>
+            <p style="color:#6ee7b7; font-size:0.83rem; margin-top:0.8rem; margin-bottom:0;">
+                💡 <i>Data aktual <code>bi.csv</code> ({sub['date'].min()} s.d. {sub['date'].max()}) untuk tugas kelompok ELA6105.</i>
             </p>
         </div>
         """, unsafe_allow_html=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    # 3. Kalkulator Simulasi Kurs & Profil Statistik Historis
+    med_val = float(sub["mid"].median())
+    std_val = float(sub["mid"].std())
+    valid_ret = sub.dropna(subset=["daily_return_pct"])
+    max_jump = valid_ret.loc[valid_ret["daily_return_pct"].idxmax()] if not valid_ret.empty else None
+    max_drop = valid_ret.loc[valid_ret["daily_return_pct"].idxmin()] if not valid_ret.empty else None
+    jump_txt = f"{max_jump['daily_return_pct']:+.2f}% ({max_jump['date']})" if max_jump is not None else "-"
+    drop_txt = f"{max_drop['daily_return_pct']:+.2f}% ({max_drop['date']})" if max_drop is not None else "-"
+
+    col_calc, col_stat = st.columns([1.1, 1])
+    with col_calc:
+        st.markdown('<div class="glass-panel">', unsafe_allow_html=True)
+        st.subheader(f"🧮 Simulasi Konversi ({latest['date']})")
+        arah = st.radio(
+            "Arah Transaksi:",
+            [
+                f"{curr} → IDR (Kurs Buy: {latest['buy']:,.2f})",
+                f"IDR → {curr} (Kurs Sell: {latest['sell']:,.2f})"
+            ],
+            key="home_sim_dir"
+        )
+        if arah.startswith(f"{curr} → IDR"):
+            nom_valas = st.number_input(f"Jumlah {curr}:", min_value=0.0, value=100.0, step=50.0, key="home_nom_valas")
+            st.markdown(f"""
+            <div style="margin-top:0.7rem; padding:0.9rem 1.1rem; border-radius:14px; background:rgba(0,245,160,0.12); border:1px solid rgba(0,245,160,0.35);">
+                <div style="font-size:0.82rem; color:#a5f3fc;">Estimasi Penerimaan Rupiah:</div>
+                <div style="font-size:1.55rem; font-weight:800; color:#00f5a0;">Rp {nom_valas * latest['buy']:,.2f}</div>
+            </div>
+            """, unsafe_allow_html=True)
+        else:
+            nom_idr = st.number_input("Jumlah Rupiah (IDR):", min_value=0.0, value=10_000_000.0, step=500_000.0, key="home_nom_idr")
+            perolehan = (nom_idr / latest["sell"]) if latest["sell"] > 0 else 0.0
+            st.markdown(f"""
+            <div style="margin-top:0.7rem; padding:0.9rem 1.1rem; border-radius:14px; background:rgba(0,217,245,0.12); border:1px solid rgba(0,217,245,0.35);">
+                <div style="font-size:0.82rem; color:#a5f3fc;">Estimasi Perolehan Valas:</div>
+                <div style="font-size:1.55rem; font-weight:800; color:#7dd3fc;">{perolehan:,.4f} {curr}</div>
+            </div>
+            """, unsafe_allow_html=True)
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    with col_stat:
+        st.markdown(f"""
+        <div class="glass-panel" style="height:100%;">
+            <h3>📊 Ringkasan Statistik {curr}/IDR</h3>
+            <p style="color:#94a3b8; font-size:0.84rem; margin-top:-6px;">
+                {len(sub):,} observasi harian ({sub['date'].min()} s.d. {sub['date'].max()})
+            </p>
+            <ul style="color:#e2e8f0; line-height:1.75; font-size:0.9rem; padding-left:1.1rem; margin-bottom:0;">
+                <li><b>Rata-rata & Median Mid:</b> {mean_val:,.2f} IDR (Median: {med_val:,.2f} IDR)</li>
+                <li><b>Rentang Min – Maks:</b> {min_val:,.2f} – {max_val:,.2f} IDR</li>
+                <li><b>Volatilitas (Std. Deviasi Mid):</b> {std_val:,.2f} IDR</li>
+                <li><b>Lonjakan Harian Tertinggi:</b> <span style="color:#fda4af;">{jump_txt}</span></li>
+                <li><b>Penurunan Harian Terdalam:</b> <span style="color:#7dd3fc;">{drop_txt}</span></li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    # 4. Grafik Tren Kurs Tengah & Moving Average 30 Hari
+    st.markdown('<div class="glass-panel">', unsafe_allow_html=True)
+    st.subheader(f"📈 Tren Kurs Tengah & Moving Average 30 Hari ({curr}/IDR)")
+    trend_df = sub.copy()
+    trend_df["ma30"] = trend_df["mid"].rolling(30, min_periods=5).mean()
+
+    fig_trend = go.Figure()
+    fig_trend.add_trace(go.Scatter(
+        x=trend_df["date_dt"], y=trend_df["mid"],
+        mode="lines", name="Kurs Tengah (Mid)",
+        line=dict(color="#00d9f5", width=2)
+    ))
+    fig_trend.add_trace(go.Scatter(
+        x=trend_df["date_dt"], y=trend_df["ma30"],
+        mode="lines", name="MA-30 Hari",
+        line=dict(color="#00f5a0", width=2.4, dash="dot")
+    ))
+    fig_trend.update_layout(
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(255,255,255,0.03)",
+        font={"color": "#e2e8f0"},
+        xaxis=dict(title="Tanggal", gridcolor="rgba(255,255,255,0.1)"),
+        yaxis=dict(title="IDR", gridcolor="rgba(255,255,255,0.1)"),
+        hovermode="x unified",
+        height=310,
+        margin=dict(l=15, r=15, t=20, b=15),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
+    )
+    st.plotly_chart(fig_trend, use_container_width=True)
+    st.markdown('</div>', unsafe_allow_html=True)
 
 # ==========================================
 # 6. HALAMAN 2: DATA & FILTER INTERAKTIF
