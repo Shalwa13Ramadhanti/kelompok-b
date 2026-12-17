@@ -34,13 +34,13 @@ st.markdown("""
 
 html, body, [class*="css"] {
     font-family: 'Plus Jakarta Sans', sans-serif;
-    color: #f8fafc;
+    color: #ffffff;
 }
 
 .stApp {
     background: linear-gradient(135deg, #0b132b 0%, #0f2027 35%, #114b5f 70%, #028090 100%);
     background-attachment: fixed;
-    color: #f8fafc;
+    color: #ffffff;
 }
 
 [data-testid="stSidebar"] {
@@ -52,7 +52,7 @@ html, body, [class*="css"] {
 }
 
 [data-testid="stSidebar"] * {
-    color: #f1f5f9 !important;
+    color: #ffffff !important;
 }
 
 .hero-box {
@@ -66,6 +66,14 @@ html, body, [class*="css"] {
         0 20px 40px rgba(0, 0, 0, 0.35),
         inset 0 1px 0 rgba(255, 255, 255, 0.4),
         0 0 30px rgba(56, 239, 125, 0.15);
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.hero-box:hover {
+    transform: translateY(-3px);
+    box-shadow:
+        0 28px 50px rgba(0, 0, 0, 0.45),
+        0 0 40px rgba(0, 210, 255, 0.3);
 }
 
 .hero-badge {
@@ -94,7 +102,7 @@ html, body, [class*="css"] {
 }
 
 .hero-subtitle {
-    color: #e2e8f0;
+    color: #ffffff;
     font-size: 1.05rem;
     margin-top: 0.6rem;
     margin-bottom: 0;
@@ -109,13 +117,22 @@ html, body, [class*="css"] {
     box-shadow:
         0 12px 24px rgba(0, 0, 0, 0.3),
         inset 0 1px 1px rgba(255, 255, 255, 0.3);
+    transition: all 0.3s ease;
     height: 100%;
+}
+
+.metric-card:hover {
+    transform: translateY(-6px) scale(1.015);
+    border-color: rgba(0, 245, 160, 0.6);
+    box-shadow:
+        0 22px 35px rgba(0, 0, 0, 0.45),
+        0 0 22px rgba(0, 245, 160, 0.25);
 }
 
 .card-label {
     font-size: 0.82rem;
     font-weight: 700;
-    color: #cbd5e1;
+    color: #ffffff;
     text-transform: uppercase;
     letter-spacing: 0.8px;
 }
@@ -137,18 +154,56 @@ html, body, [class*="css"] {
     display: inline-block;
 }
 
-.delta-up { background: rgba(251, 113, 133, 0.22); color: #fecdd3; }
-.delta-stable { background: rgba(56, 239, 125, 0.22); color: #a7f3d0; }
-.delta-down { background: rgba(56, 189, 248, 0.22); color: #bae6fd; }
+.delta-up { background: rgba(251, 113, 133, 0.25); color: #ffffff; }
+.delta-stable { background: rgba(56, 239, 125, 0.25); color: #ffffff; }
+.delta-down { background: rgba(56, 189, 248, 0.25); color: #ffffff; }
 
-.brand-badge-box {
-    margin: 12px auto 16px auto;
-    padding: 16px 14px;
-    border-radius: 18px;
-    background: linear-gradient(135deg, rgba(0, 245, 160, 0.18), rgba(0, 217, 245, 0.18));
-    border: 1px solid rgba(255, 255, 255, 0.3);
+/* Kotak Berputar di Sidebar */
+.cube-scene {
+    width: 90px;
+    height: 90px;
+    perspective: 400px;
+    margin: 14px auto 18px auto;
+}
+
+.cube {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    animation: spinCube 9s infinite linear;
+}
+
+.cube-face {
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    background: linear-gradient(135deg, rgba(0, 245, 160, 0.35), rgba(0, 217, 245, 0.35));
+    border: 1.5px solid rgba(255, 255, 255, 0.65);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    box-shadow: 0 0 20px rgba(0, 245, 160, 0.3);
+    backdrop-filter: blur(4px);
     text-align: center;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    padding: 4px;
+}
+
+.front { transform: rotateY(0deg) translateZ(45px); }
+.back { transform: rotateY(180deg) translateZ(45px); }
+.right { transform: rotateY(90deg) translateZ(45px); }
+.left { transform: rotateY(-90deg) translateZ(45px); }
+.top { transform: rotateX(90deg) translateZ(45px); }
+.bottom { transform: rotateX(-90deg) translateZ(45px); }
+
+@keyframes spinCube {
+    0% { transform: rotateX(0deg) rotateY(0deg); }
+    100% { transform: rotateX(360deg) rotateY(360deg); }
 }
 
 .glass-panel {
@@ -159,9 +214,10 @@ html, body, [class*="css"] {
     backdrop-filter: blur(12px);
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
     margin-bottom: 1.2rem;
-    color: #f8fafc;
+    color: #ffffff;
 }
 
+/* Paksa semua label, radio, selectbox, multiselect, dan number input berwarna putih */
 [data-testid="stWidgetLabel"],
 [data-testid="stWidgetLabel"] *,
 div[data-testid="stRadio"] label,
@@ -264,20 +320,23 @@ bi_df = load_bi_exchange_data("bi.csv")
 
 
 # ==========================================
-# 4. SIDEBAR BRANDING KELOMPOK B
+# 4. SIDEBAR BRANDING DENGAN KOTAK BERPUTAR
 # ==========================================
 with st.sidebar:
     st.markdown("""
-    <div class="brand-badge-box">
-        <div style="font-size:0.78rem; font-weight:700; letter-spacing:1.2px; color:#a5f3fc; text-transform:uppercase;">
-            Nilai Tukar / Kurs Transaksi
+    <div class="cube-scene">
+        <div class="cube">
+            <div class="cube-face front">Kurs BI</div>
+            <div class="cube-face back">IDR</div>
+            <div class="cube-face right">Buy/Sell</div>
+            <div class="cube-face left">Kel. B</div>
+            <div class="cube-face top">ELA6105</div>
+            <div class="cube-face bottom">Valas</div>
         </div>
-        <div style="font-size:1.55rem; font-weight:800; color:#ffffff; margin:4px 0;">
-            Kelompok B
-        </div>
-        <div style="font-size:0.82rem; color:#e2e8f0;">
-            ELA6105 • Exchange Rate Analytics
-        </div>
+    </div>
+    <div style="text-align:center; margin-bottom: 15px;">
+        <h3 style="margin:0; font-weight:800; background: linear-gradient(90deg, #00f5a0, #00d9f5); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Kelompok B</h3>
+        <p style="font-size:0.82rem; color:#ffffff; margin:4px 0 0 0;">Nilai Tukar / Kurs Transaksi • ELA6105</p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -288,7 +347,7 @@ with st.sidebar:
 def page_home():
     st.markdown("""
     <div class="hero-box">
-        <span class="hero-badge">⚡ Nilai Tukar / Kurs Transaksi Bank Indonesia</span>
+        <span class="hero-badge">Nilai Tukar / Kurs Transaksi Bank Indonesia</span>
         <h1 class="hero-title">Analisis Nilai Tukar / Kurs Transaksi BI</h1>
         <p class="hero-subtitle">Eksplorasi pergerakan nilai tukar harian (Buy, Sell, dan Mid) terhadap Rupiah dari data <b>bi.csv</b>, simulasi transaksi, tren MA-30, serta stabilitas kurs untuk <b>Kelompok B</b>.</p>
     </div>
@@ -365,7 +424,7 @@ def page_home():
     col_left, col_right = st.columns([1.15, 1])
     with col_left:
         st.markdown('<div class="glass-panel">', unsafe_allow_html=True)
-        st.subheader(f"🧭 Indikator Kurs Tengah {curr}/IDR (Gauge)")
+        st.subheader(f"Indikator Kurs Tengah {curr}/IDR (Gauge)")
         fig_gauge = go.Figure(go.Indicator(
             mode="gauge+number+delta",
             value=float(latest["mid"]),
@@ -376,7 +435,7 @@ def page_home():
                 "decreasing": {"color": "#00f5a0"}
             },
             number={"valueformat": ",.2f", "font": {"color": "#ffffff", "size": 36}},
-            title={"text": f"Posisi vs Rata-rata Historis ({mean_val:,.2f} IDR)", "font": {"color": "#f1f5f9", "size": 15}},
+            title={"text": f"Posisi vs Rata-rata Historis ({mean_val:,.2f} IDR)", "font": {"color": "#ffffff", "size": 15}},
             gauge={
                 "axis": {"range": [min_val, max_val], "tickcolor": "#ffffff"},
                 "bar": {"color": "#00f5a0", "thickness": 0.35},
@@ -404,17 +463,17 @@ def page_home():
     with col_right:
         st.markdown(f"""
         <div class="glass-panel" style="height: 100%;">
-            <h3 style="color:#ffffff;">🏛️ Nilai Tukar / Kurs Transaksi BI & Stabilitas Rupiah</h3>
-            <p style="color:#f1f5f9; line-height:1.65; font-size:0.93rem;">
+            <h3 style="color:#ffffff;">Nilai Tukar / Kurs Transaksi BI & Stabilitas Rupiah</h3>
+            <p style="color:#ffffff; line-height:1.65; font-size:0.93rem;">
                 <b>Nilai Tukar / Kurs Transaksi Bank Indonesia</b> mencerminkan kurs jual dan beli valas terhadap IDR pada data <b>bi.csv</b> sebagai acuan pemantauan nilai tukar dan kondisi likuiditas pasar.
             </p>
-            <ul style="color:#f8fafc; line-height:1.75; font-size:0.9rem; padding-left:1.1rem;">
+            <ul style="color:#ffffff; line-height:1.75; font-size:0.9rem; padding-left:1.1rem;">
                 <li><b>Kurs Buy & Sell:</b> Kurs beli mencerminkan sisi permintaan valas/penawaran IDR dan kurs jual mencerminkan sebaliknya.</li>
                 <li><b>Lebar Spread:</b> Selisih (<i>Sell - Buy</i>) mengindikasikan rentang transaksi; spread yang melebar sering menyertai gejolak pasar.</li>
                 <li><b>Inflasi & Transmisi Ekonomi:</b> Pelemahan kurs berpotensi meningkatkan biaya barang impor (<i>imported inflation</i>) dan memengaruhi ekspektasi pasar.</li>
             </ul>
-            <p style="color:#a7f3d0; font-size:0.84rem; margin-top:0.8rem; margin-bottom:0;">
-                💡 <i>Data aktual <code>bi.csv</code> ({sub['date'].min()} s.d. {sub['date'].max()}) untuk Kelompok B — ELA6105.</i>
+            <p style="color:#ffffff; font-size:0.84rem; margin-top:0.8rem; margin-bottom:0;">
+                <i>Data aktual <code>bi.csv</code> ({sub['date'].min()} s.d. {sub['date'].max()}) untuk Kelompok B — ELA6105.</i>
             </p>
         </div>
         """, unsafe_allow_html=True)
@@ -432,7 +491,7 @@ def page_home():
     col_calc, col_stat = st.columns([1.1, 1])
     with col_calc:
         st.markdown('<div class="glass-panel">', unsafe_allow_html=True)
-        st.subheader(f"🧮 Simulasi Konversi Nilai Tukar ({latest['date']})")
+        st.subheader(f"Simulasi Konversi Nilai Tukar ({latest['date']})")
         arah = st.radio(
             "Arah Transaksi:",
             [
@@ -463,16 +522,16 @@ def page_home():
     with col_stat:
         st.markdown(f"""
         <div class="glass-panel" style="height: 100%;">
-            <h3 style="color:#ffffff;">📊 Ringkasan Statistik {curr}/IDR</h3>
-            <p style="color:#cbd5e1; font-size:0.84rem; margin-top:-6px;">
+            <h3 style="color:#ffffff;">Ringkasan Statistik {curr}/IDR</h3>
+            <p style="color:#ffffff; font-size:0.84rem; margin-top:-6px;">
                 {len(sub):,} observasi harian ({sub['date'].min()} s.d. {sub['date'].max()})
             </p>
-            <ul style="color:#f8fafc; line-height:1.75; font-size:0.9rem; padding-left:1.1rem; margin-bottom:0;">
+            <ul style="color:#ffffff; line-height:1.75; font-size:0.9rem; padding-left:1.1rem; margin-bottom:0;">
                 <li><b>Rata-rata & Median Mid:</b> {mean_val:,.2f} IDR (Median: {med_val:,.2f} IDR)</li>
                 <li><b>Rentang Min – Maks:</b> {min_val:,.2f} – {max_val:,.2f} IDR</li>
                 <li><b>Volatilitas (Std. Deviasi Mid):</b> {std_val:,.2f} IDR</li>
-                <li><b>Lonjakan Harian Tertinggi:</b> <span style="color:#fecdd3;">{jump_txt}</span></li>
-                <li><b>Penurunan Harian Terdalam:</b> <span style="color:#bae6fd;">{drop_txt}</span></li>
+                <li><b>Lonjakan Harian Tertinggi:</b> <span style="color:#ffffff;">{jump_txt}</span></li>
+                <li><b>Penurunan Harian Terdalam:</b> <span style="color:#ffffff;">{drop_txt}</span></li>
             </ul>
         </div>
         """, unsafe_allow_html=True)
@@ -480,7 +539,7 @@ def page_home():
     st.markdown("<br>", unsafe_allow_html=True)
 
     st.markdown('<div class="glass-panel">', unsafe_allow_html=True)
-    st.subheader(f"📈 Tren Kurs Tengah & Moving Average 30 Hari ({curr}/IDR)")
+    st.subheader(f"Tren Kurs Tengah & Moving Average 30 Hari ({curr}/IDR)")
     trend_df = sub.copy()
     trend_df["ma30"] = trend_df["mid"].rolling(30, min_periods=5).mean()
 
@@ -498,7 +557,7 @@ def page_home():
     fig_trend.update_layout(
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(255,255,255,0.03)",
-        font={"color": "#f8fafc"},
+        font={"color": "#ffffff"},
         xaxis=dict(title="Tanggal", gridcolor="rgba(255,255,255,0.1)"),
         yaxis=dict(title="IDR", gridcolor="rgba(255,255,255,0.1)"),
         hovermode="x unified",
@@ -559,7 +618,7 @@ def page_data():
 
     csv_bytes = df_filtered[show_cols].to_csv(index=False).encode("utf-8")
     st.download_button(
-        label="⬇️ Unduh Data (CSV)",
+        label="Unduh Data (CSV)",
         data=csv_bytes,
         file_name=f"kurs_transaksi_{curr_sel.lower()}_kelompok_b.csv",
         mime="text/csv"
@@ -585,7 +644,7 @@ def page_visualisasi():
     curr = st.selectbox("Pilih Mata Uang (Base):", currencies, index=currencies.index("USD") if "USD" in currencies else 0, key="vis_curr")
     sub = bi_df[bi_df["base"] == curr].sort_values("date_dt").copy()
 
-    tab1, tab2, tab3 = st.tabs(["📈 Kurs Buy, Sell & Mid", "📏 Pergerakan Spread", "📊 Perbandingan Antar Mata Uang"])
+    tab1, tab2, tab3 = st.tabs(["Kurs Buy, Sell & Mid", "Pergerakan Spread", "Perbandingan Antar Mata Uang"])
 
     with tab1:
         st.markdown('<div class="glass-panel">', unsafe_allow_html=True)
@@ -662,7 +721,7 @@ def page_profil():
 
     c1, c2, c3 = st.columns(3)
     members = [
-        ("Ketua Kelompok", "Anggota 1", "NIM: 064002xxxxxx", "Data Engineering & Dashboard UI"),
+        ("Ketua Kelompok", "Anggota 1", "NIM: 064002xxxxxx", "Data Engineering & UI Nilai Tukar"),
         ("Anggota", "Anggota 2", "NIM: 064002xxxxxx", "Analisis Nilai Tukar & Stabilitas"),
         ("Anggota", "Anggota 3", "NIM: 064002xxxxxx", "Visualisasi & Penyajian Data"),
     ]
@@ -670,11 +729,10 @@ def page_profil():
         with col:
             st.markdown(f"""
             <div class="metric-card" style="text-align:center;">
-                <div style="font-size:2.2rem; margin-bottom:0.5rem;">👥</div>
                 <div class="card-label">{role}</div>
                 <h3 style="margin:0.4rem 0; color:#ffffff;">{name}</h3>
-                <p style="color:#00f5a0; font-weight:700; margin:0;">{nim}</p>
-                <p style="color:#f1f5f9; font-size:0.9rem; margin-top:0.5rem;">{job}</p>
+                <p style="color:#ffffff; font-weight:700; margin:0;">{nim}</p>
+                <p style="color:#ffffff; font-size:0.9rem; margin-top:0.5rem;">{job}</p>
             </div>
             """, unsafe_allow_html=True)
 
@@ -683,10 +741,10 @@ def page_profil():
 # 9. SISTEM NAVIGASI
 # ==========================================
 pages = [
-    st.Page(page_home, title="Home", icon="🏠", default=True),
-    st.Page(page_data, title="Data", icon="📄"),
-    st.Page(page_visualisasi, title="Visualisasi", icon="📊"),
-    st.Page(page_profil, title="Profil", icon="👥"),
+    st.Page(page_home, title="Home", default=True),
+    st.Page(page_data, title="Data"),
+    st.Page(page_visualisasi, title="Visualisasi"),
+    st.Page(page_profil, title="Profil"),
 ]
 
 pg = st.navigation(pages, position="sidebar", expanded=True)
