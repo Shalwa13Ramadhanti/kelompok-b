@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# Copyleft © 2026 Anung <anung@trisakti.ac.id>
+# Copyleft ©️ 2026 Anung <anung@trisakti.ac.id>
 # Aplikasi Streamlit Interaktif - Analisis Nilai Tukar / Kurs Transaksi BI (ELA6105)
 # Kelompok B
 # Distributed under terms of the MIT license.
@@ -446,393 +446,126 @@ def page_data():
 
 
 # ==========================================
-# 6. HALAMAN 3: VISUALISASI INTERAKTIF
+# 6. HALAMAN 3: VISUALISASI INTERAKTIF (UPDATED)
 # ==========================================
 def page_visualisasi():
-    """Halaman visualisasi interaktif berdasarkan dataset kurs transaksi BI."""
-
     st.markdown(
         """
-        <style>
-        .vis-kpi {
-            background: linear-gradient(145deg, rgba(255,255,255,.13), rgba(255,255,255,.045));
-            border: 1px solid rgba(255,255,255,.20);
-            border-radius: 18px;
-            padding: 1rem 1.05rem;
-            min-height: 118px;
-            box-shadow: 0 10px 24px rgba(0,0,0,.18);
+    <style>
+        .vis-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.85rem;
+            margin: 0.75rem 0 1.15rem 0;
+        }
+        .vis-kpi-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 14px;
+            padding: 0.9rem 1.05rem;
         }
         .vis-kpi-label {
-            color: #b8e9ee;
-            font-size: .72rem;
-            font-weight: 700;
-            letter-spacing: .06em;
+            font-size: 0.72rem;
             text-transform: uppercase;
-            line-height: 1.45;
-            min-height: 2.1em;
+            letter-spacing: 0.05em;
+            color: #a5f3fc;
+            margin-bottom: 0.3rem;
         }
-        .vis-kpi-value {
-            color: #00f5a0;
-            font-size: clamp(1.15rem, 2vw, 1.65rem);
+        .vis-kpi-val {
+            font-size: 1.35rem;
             font-weight: 800;
-            margin-top: .45rem;
-            overflow-wrap: anywhere;
+            color: #00f5a0;
         }
-        .vis-note {
-            background: rgba(0,245,160,.075);
+        .vis-kpi-sub {
+            font-size: 0.76rem;
+            color: #e2e8f0;
+            margin-top: 0.25rem;
+        }
+        .vis-materi {
+            background: rgba(0, 245, 160, 0.08);
             border-left: 4px solid #00f5a0;
             border-radius: 10px;
-            padding: 1rem 1.15rem;
-            margin-top: .9rem;
-            color: #f4ffff;
-            line-height: 1.65;
-            font-size: .92rem;
+            padding: 0.95rem 1.2rem;
+            margin-top: 0.9rem;
+            color: #ffffff;
+            line-height: 1.6;
+            font-size: 0.93rem;
         }
-        div[data-testid="stTabs"] button {
-            font-weight: 700;
+        .vis-materi ul {
+            margin: 0.45rem 0 0 0;
+            padding-left: 1.2rem;
         }
-        @media (max-width: 900px) {
-            .vis-kpi { min-height: 105px; padding: .85rem; }
-            .vis-kpi-value { font-size: 1.15rem; }
+        .vis-materi li {
+            margin-bottom: 0.3rem;
         }
-        </style>
-        <div class="hero-box" style="padding:1.6rem 2rem;">
-            <span class="hero-badge">Dashboard Interaktif • Kelompok B</span>
-            <h2 class="hero-title" style="font-size:2rem;">Visualisasi Nilai Tukar / Kurs Transaksi</h2>
-            <p class="hero-subtitle">
-                Analisis pergerakan kurs Buy, Sell, Mid, dan Spread berdasarkan data aktual
-                <b>bi.csv</b> untuk melihat tren nilai tukar terhadap Rupiah.
-            </p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    if bi_df.empty:
-        st.error("Data belum dapat dimuat. Pastikan file bi.csv berada satu folder dengan file Python utama.")
-        return
-
-    # Siapkan data dan pastikan kolom turunan tersedia.
-    df_vis = bi_df.copy()
-    df_vis["date_dt"] = pd.to_datetime(df_vis["date_dt"], errors="coerce")
-    for col in ["buy", "sell", "mid", "spread", "spread_pct"]:
-        if col in df_vis.columns:
-            df_vis[col] = pd.to_numeric(df_vis[col], errors="coerce")
-
-    df_vis = df_vis.dropna(subset=["date_dt", "base", "buy", "sell", "mid"]).copy()
-    if df_vis.empty:
-        st.warning("Tidak ada observasi valid yang dapat divisualisasikan.")
-        return
-
-    df_vis["tahun"] = df_vis["date_dt"].dt.year
-    if "spread" not in df_vis.columns:
-        df_vis["spread"] = df_vis["sell"] - df_vis["buy"]
-    if "spread_pct" not in df_vis.columns:
-        df_vis["spread_pct"] = np.where(
-            df_vis["mid"] != 0, df_vis["spread"] / df_vis["mid"] * 100, np.nan
-        )
-
-    currencies = sorted(df_vis["base"].dropna().unique().tolist())
-    if not currencies:
-        st.warning("Kode mata uang tidak ditemukan dalam dataset.")
-        return
-
-    years = sorted(df_vis["tahun"].dropna().astype(int).unique().tolist())
-
-    # Filter utama.
-    c_curr, c_year, c_ma = st.columns([1.15, 1.75, 1])
-    with c_curr:
-        curr = st.selectbox(
-            "Pilih Mata Uang (Base):",
-            currencies,
-            index=currencies.index("USD") if "USD" in currencies else 0,
-            key="vis_curr_v2",
-        )
-    with c_year:
-        selected_years = st.multiselect(
-            "Filter Tahun:",
-            options=years,
-            default=[],
-            help="Kosongkan pilihan untuk menampilkan seluruh periode data.",
-            key="vis_years_v2",
-        )
-    with c_ma:
-        ma_window = st.selectbox(
-            "MA (Hari):", [7, 14, 30, 60], index=2, key="vis_ma_v2"
-        )
-
-    sub_all = df_vis[df_vis["base"] == curr].sort_values("date_dt").copy()
-    sub = (
-        sub_all[sub_all["tahun"].isin(selected_years)].copy()
-        if selected_years
-        else sub_all.copy()
-    )
-
-    if sub.empty:
-        st.info("Tidak ada data untuk kombinasi mata uang dan tahun yang dipilih.")
-        return
-
-    # Hitung indikator berdasarkan data yang sedang ditampilkan.
-    sub["ma_mid"] = sub["mid"].rolling(window=ma_window, min_periods=1).mean()
-    sub["daily_ret_pct"] = sub["mid"].pct_change() * 100
-
-    latest = sub.iloc[-1]
-    mean_mid = float(sub["mid"].mean())
-    mean_spread = float(sub["spread"].mean())
-    avg_spread_pct = float(sub["spread_pct"].mean())
-    daily_vol = (
-        float(sub["daily_ret_pct"].std())
-        if sub["daily_ret_pct"].notna().sum() > 1
-        else 0.0
-    )
-
-    # Kartu ringkasan.
-    k1, k2, k3, k4 = st.columns(4)
-    cards = [
-        (k1, f"Kurs Tengah Terakhir ({curr}/IDR)", f"{latest['mid']:,.2f}"),
-        (k2, "Rata-rata Kurs Tengah", f"{mean_mid:,.2f}"),
-        (k3, "Rata-rata Spread", f"{mean_spread:,.2f}"),
-        (k4, "Volatilitas Harian", f"{daily_vol:.3f}%"),
-    ]
-    for col, label, value in cards:
-        with col:
-            st.markdown(
-                f"""
-                <div class="vis-kpi">
-                    <div class="vis-kpi-label">{label}</div>
-                    <div class="vis-kpi-value">{value}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-    st.caption(
-        f"Periode yang ditampilkan: {sub['date_dt'].min():%d %B %Y} – "
-        f"{sub['date_dt'].max():%d %B %Y} • {len(sub):,} observasi"
-    )
-
-    tab1, tab2, tab3 = st.tabs(
-        ["Kurs Buy, Sell & Mid", "Pergerakan Spread", "Perbandingan Antar Mata Uang"]
-    )
-
-    chart_layout = dict(
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(255,255,255,0.035)",
-        font=dict(color="#ffffff"),
-        xaxis=dict(gridcolor="rgba(255,255,255,.12)", zerolinecolor="rgba(255,255,255,.12)"),
-        yaxis=dict(gridcolor="rgba(255,255,255,.12)", zerolinecolor="rgba(255,255,255,.12)"),
-        hovermode="x unified",
-        margin=dict(l=20, r=20, t=35, b=20),
-        legend=dict(orientation="h", y=1.12, x=0),
-    )
-
-    with tab1:
-        st.markdown('<div class="glass-panel">', unsafe_allow_html=True)
-        st.subheader(f"Pergerakan Kurs Buy, Sell, dan Mid ({curr}/IDR)")
-        fig_bms = go.Figure()
-        fig_bms.add_trace(go.Scatter(
-            x=sub["date_dt"], y=sub["sell"], mode="lines", name="Sell",
-            line=dict(color="#fda4af", width=1.8)
-        ))
-        fig_bms.add_trace(go.Scatter(
-            x=sub["date_dt"], y=sub["mid"], mode="lines", name="Mid",
-            line=dict(color="#00f5a0", width=2.5)
-        ))
-        fig_bms.add_trace(go.Scatter(
-            x=sub["date_dt"], y=sub["buy"], mode="lines", name="Buy",
-            line=dict(color="#7dd3fc", width=1.8)
-        ))
-        fig_bms.add_trace(go.Scatter(
-            x=sub["date_dt"], y=sub["ma_mid"], mode="lines",
-            name=f"MA-{ma_window} Hari",
-            line=dict(color="#e9d5ff", width=2, dash="dot")
-        ))
-        fig_bms.update_layout(height=440, yaxis_title="Nilai Kurs (IDR)", xaxis_title="Tanggal", **chart_layout)
-        st.plotly_chart(fig_bms, use_container_width=True)
-
-        deviation = ((float(latest["mid"]) - mean_mid) / mean_mid * 100) if mean_mid else 0
-        st.markdown(
-            f"""
-            <div class="vis-note">
-                <b>Analisis Pergerakan Kurs</b><br>
-                Pada <b>{latest['date_dt']:%d %B %Y}</b>, kurs tengah {curr}/IDR tercatat
-                sebesar <b>{latest['mid']:,.2f} IDR</b>. Nilai tersebut berada
-                <b>{deviation:+.2f}%</b> dibandingkan rata-rata kurs tengah pada periode
-                yang dipilih, yaitu <b>{mean_mid:,.2f} IDR</b>.
-                <ul>
-                    <li><b>Buy</b> menunjukkan kurs beli, sedangkan <b>Sell</b> menunjukkan kurs jual.</li>
-                    <li><b>Mid</b> merupakan nilai tengah dari kurs Buy dan Sell.</li>
-                    <li><b>MA-{ma_window}</b> membantu melihat arah tren dengan menghaluskan fluktuasi harian.</li>
-                </ul>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        st.markdown("</div>", unsafe_allow_html=True)
-
-    with tab2:
-        st.markdown('<div class="glass-panel">', unsafe_allow_html=True)
-        st.subheader(f"Pergerakan Spread Jual-Beli ({curr}/IDR)")
-        fig_spread = go.Figure()
-        fig_spread.add_trace(go.Scatter(
-            x=sub["date_dt"], y=sub["spread"], mode="lines",
-            name="Spread (Sell - Buy)", line=dict(color="#00d9f5", width=2.2),
-            fill="tozeroy", fillcolor="rgba(0,217,245,.14)"
-        ))
-        fig_spread.update_layout(
-            height=420, xaxis_title="Tanggal", yaxis_title="Spread (IDR)",
-            **chart_layout
-        )
-        st.plotly_chart(fig_spread, use_container_width=True)
-
-        peak_row = sub.loc[sub["spread"].idxmax()]
-        st.markdown(
-            f"""
-            <div class="vis-note">
-                <b>Analisis Spread dan Biaya Transaksi</b><br>
-                Rata-rata spread pada periode terpilih sebesar <b>{mean_spread:,.2f} IDR</b>
-                atau sekitar <b>{avg_spread_pct:.3f}%</b> dari kurs tengah.
-                Spread tertinggi tercatat sebesar <b>{peak_row['spread']:,.2f} IDR</b>
-                pada <b>{peak_row['date_dt']:%d %B %Y}</b>.
-                <ul>
-                    <li>Spread dihitung dari selisih kurs Sell dan Buy.</li>
-                    <li>Spread yang lebih lebar menunjukkan rentang antara kurs beli dan jual yang lebih besar.</li>
-                    <li>Perubahan spread dapat digunakan untuk mengamati perubahan biaya konversi valuta asing.</li>
-                </ul>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        st.markdown("</div>", unsafe_allow_html=True)
-
-    with tab3:
-        st.markdown('<div class="glass-panel">', unsafe_allow_html=True)
-        st.subheader("Perbandingan Kurs Tengah Antar Mata Uang")
-
-        compare_source = (
-            df_vis[df_vis["tahun"].isin(selected_years)].copy()
-            if selected_years
-            else df_vis.copy()
-        )
-        latest_all = (
-            compare_source.sort_values("date_dt")
-            .groupby("base", as_index=False)
-            .tail(1)
-            .copy()
-        )
-        preferred = ["USD", "SGD", "EUR", "GBP", "JPY", "AUD", "CNY", "MYR"]
-        comparison = latest_all[latest_all["base"].isin(preferred)].copy()
-        if comparison.empty:
-            comparison = latest_all.copy()
-
-        comparison = comparison.sort_values("mid", ascending=False)
-        fig_comp = px.bar(
-            comparison,
-            x="base",
-            y="mid",
-            color="base",
-            text="mid",
-            labels={"base": "Mata Uang", "mid": "Kurs Tengah (IDR)"},
-        )
-        fig_comp.update_traces(texttemplate="%{text:,.2f}", textposition="outside")
-        fig_comp.update_layout(
-            height=430, showlegend=False, xaxis_title="Mata Uang",
-            yaxis_title="Kurs Tengah (IDR)", **chart_layout
-        )
-        st.plotly_chart(fig_comp, use_container_width=True)
-
-        table = comparison[
-            ["base", "date_dt", "buy", "sell", "mid", "spread", "spread_pct"]
-        ].copy()
-        table["date_dt"] = table["date_dt"].dt.strftime("%d-%m-%Y")
-        table["spread_pct"] = table["spread_pct"].round(3)
-        table.columns = [
-            "Mata Uang", "Tanggal Data", "Buy (IDR)", "Sell (IDR)",
-            "Mid (IDR)", "Spread (IDR)", "Spread (%)"
-        ]
-        st.dataframe(table, use_container_width=True, hide_index=True)
-
-        st.markdown(
-            """
-            <div class="vis-note">
-                <b>Catatan Perbandingan Valuta Asing</b><br>
-                Perbandingan nominal kurs tengah menunjukkan nilai masing-masing mata uang
-                terhadap Rupiah pada tanggal data terakhir yang tersedia dalam periode terpilih.
-                Nominal kurs yang lebih tinggi tidak otomatis menunjukkan volatilitas yang lebih tinggi.
-                Untuk membaca pergerakan risiko, perhatikan juga perubahan harian dan persentase spread.
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        st.markdown("</div>", unsafe_allow_html=True)
-
-# ==========================================
-# 7. HALAMAN 4: PROFIL KELOMPOK B
-# ==========================================
-MEMBERS = [
-    {"role": "Ketua Kelompok", "name": "Cheryll Zahra Sofiarossa", "nim": "021002401012", "job": "Koordinator & Analisis Data", "tags": ["Koordinasi", "Analisis", "Data"]},
-    {"role": "Anggota", "name": "Putri Shalwa Ramadhanti", "nim": "021002401006", "job": "Pengolahan Dataset & Python", "tags": ["Python", "Dataset", "Pandas"]},
-    {"role": "Anggota", "name": "Nayla Syawal Leva Mbolik", "nim": "021002401005", "job": "Visualisasi & Desain UI", "tags": ["Plotly", "UI", "Desain"]},
-    {"role": "Anggota", "name": "Arum Salsabila Putri", "nim": "021002405004", "job": "Dokumentasi & Laporan", "tags": ["Dokumentasi", "Laporan", "Riset"]},
-]
-
-
-def page_profil():
-    st.markdown(
-        """
-<div class="hero-box" style="padding:1.5rem 2rem;">
-<h2 class="hero-title" style="font-size:2rem;">Profil Kelompok B</h2>
-<p class="hero-subtitle">Mata Kuliah ELA6105 — Analisis Nilai Tukar / Kurs Transaksi Bank Indonesia</p>
-</div>
-""",
-        unsafe_allow_html=True,
-    )
-    cols = st.columns(2)
-    for idx, m in enumerate(MEMBERS):
-        with cols[idx % 2]:
-            st.markdown(
-                f"""
-            <div class="glass-panel">
-                <span class="hero-badge">{m['role']}</span>
-                <h3 style="margin:6px 0 2px 0;color:#fff;">{m['name']}</h3>
-                <p style="margin:0 0 8px 0;color:#a5f3fc;font-weight:700;">NIM {m['nim']}</p>
-                <p style="margin:0;color:#e6fffa;">{m['job']}</p>
-            </div>
-            """,
-                unsafe_allow_html=True,
-            )
-
-
-# ==========================================
-# 8. SIDEBAR & NAVIGASI
-# ==========================================
-with st.sidebar:
-    st.markdown(
-        """
-    <div class="cube-scene">
-        <div class="cube">
-            <div class="cube-face front">Kurs BI</div>
-            <div class="cube-face back">IDR</div>
-            <div class="cube-face right">Buy/Sell</div>
-            <div class="cube-face left">Kel. B</div>
-            <div class="cube-face top">ELA6105</div>
-            <div class="cube-face bottom">Valas</div>
-        </div>
-    </div>
-    <div style="text-align:center; margin-bottom: 15px;">
-        <h3 style="margin:0; font-weight:800; color:#00f5a0;">Kelompok B</h3>
-        <p style="font-size:0.82rem; color:#ffffff; margin:4px 0 0 0;">Nilai Tukar / Kurs Transaksi • ELA6105</p>
+    </style>
+    <div class="hero-box" style="padding: 1.5rem 2rem;">
+        <h2 class="hero-title" style="font-size:2rem;">Visualisasi Nilai Tukar / Kurs Transaksi</h2>
+        <p class="hero-subtitle">Analisis tren Buy, Sell, Mid, spread, volatilitas bergulir, distribusi return, dan korelasi valas dari <b>bi.csv</b> untuk <b>Kelompok B</b>.</p>
     </div>
     """,
         unsafe_allow_html=True,
     )
 
-pages = [
-    st.Page(page_home, title="Home", default=True),
-    st.Page(page_data, title="Data"),
-    st.Page(page_visualisasi, title="Visualisasi"),
-    st.Page(page_profil, title="Profil"),
-]
+    if bi_df.empty:
+        st.warning("File `bi.csv` belum ditemukan.")
+        return
 
-pg = st.navigation(pages, position="sidebar", expanded=True)
-pg.run()
+    df_vis = bi_df.copy()
+    df_vis["date_dt"] = pd.to_datetime(df_vis["date_dt"], errors="coerce")
+    df_vis = df_vis.dropna(subset=["date_dt"]).sort_values("date_dt")
+    if "tahun" not in df_vis.columns:
+        df_vis["tahun"] = df_vis["date_dt"].dt.year
+    if "spread" not in df_vis.columns:
+        df_vis["spread"] = df_vis["sell"] - df_vis["buy"]
+    if "spread_pct" not in df_vis.columns:
+        df_vis["spread_pct"] = np.where(df_vis["mid"] > 0, (df_vis["spread"] / df_vis["mid"]) * 100.0, 0.0)
+
+    currencies = sorted(df_vis["base"].dropna().unique().tolist())
+    c_curr, c_yr, c_ma = st.columns([1.2, 1.8, 1])
+    with c_curr:
+        curr = st.selectbox(
+            "Pilih Mata Uang (Base):",
+            currencies,
+            index=currencies.index("USD") if "USD" in currencies else 0,
+            key="vis_curr",
+        )
+
+    sub_all = df_vis[df_vis["base"] == curr].sort_values("date_dt").copy()
+    years = sorted(sub_all["tahun"].dropna().unique().tolist())
+    with c_yr:
+        selected_years = st.multiselect("Filter Tahun:", years, default=[], key="vis_years")
+    with c_ma:
+        ma_window = st.selectbox("MA / Rolling (Hari):", [7, 14, 30, 60], index=2, key="vis_ma")
+
+    sub_yr = sub_all[sub_all["tahun"].isin(selected_years)].copy() if selected_years else sub_all.copy()
+    if sub_yr.empty:
+        st.info("Tidak ada data untuk filter tahun yang dipilih.")
+        return
+
+    min_d = sub_yr["date_dt"].min().date()
+    max_d = sub_yr["date_dt"].max().date()
+    date_range = st.slider(
+        "Rentang Tanggal Observasi:",
+        min_value=min_d,
+        max_value=max_d,
+        value=(min_d, max_d),
+        key="vis_date_range",
+    )
+    sub = sub_yr[
+        (sub_yr["date_dt"].dt.date >= date_range[0]) & (sub_yr["date_dt"].dt.date <= date_range[1])
+    ].copy()
+    if sub.empty:
+        st.info("Tidak ada data pada rentang tanggal tersebut.")
+        return
+
+    sub["ma_mid"] = sub["mid"].rolling(ma_window, min_periods=1).mean()
+    sub["daily_ret_pct"] = sub["mid"].pct_change() * 100.0
+    sub["roll_vol_pct"] = sub["daily_ret_pct"].rolling(ma_window, min_periods=3).std()
+    sub["spread_ma"] = sub["spread"].rolling(ma_window, min_periods=1).mean()
+
+    latest = sub.iloc[-1]
+    first_row = sub.iloc[0]
+    mean_mid = float(sub["mid"].mean())
+    mean_spread = float(sub["spread"].mean())
+    vol_pct = float(sub["daily_ret_pct"].std()) if sub["daily_ret_pct"].notna().any() else 0.0
