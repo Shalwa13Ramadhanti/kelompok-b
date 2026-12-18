@@ -6,6 +6,9 @@
 # Kelompok B
 # Distributed under terms of the MIT license.
 import os
+import io
+import base64
+import mimetypes
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -269,6 +272,7 @@ footer { visibility: hidden; }
     unsafe_allow_html=True,
 )
 
+
 # ==========================================
 # 3. LOAD DATA KURS TRANSAKSI BI (bi.csv)
 # ==========================================
@@ -283,10 +287,12 @@ def load_bi_exchange_data(csv_path="bi.csv"):
     found_path = next((p for p in candidates if p and os.path.exists(p)), None)
     if not found_path:
         return pd.DataFrame()
+
     raw = pd.read_csv(found_path)
     raw["date_dt"] = pd.to_datetime(raw["date"], errors="coerce")
     raw["value"] = pd.to_numeric(raw["value"], errors="coerce")
     raw = raw.dropna(subset=["date_dt", "base", "quote", "type", "value"])
+
     piv = raw.pivot_table(
         index=["date", "date_dt", "base", "quote"],
         columns="type",
@@ -295,6 +301,7 @@ def load_bi_exchange_data(csv_path="bi.csv"):
     ).reset_index()
     if "buy" not in piv.columns or "sell" not in piv.columns:
         return pd.DataFrame()
+
     piv = piv.dropna(subset=["buy", "sell"]).copy()
     piv["mid"] = (piv["buy"] + piv["sell"]) / 2.0
     piv["spread"] = piv["sell"] - piv["buy"]
@@ -306,6 +313,7 @@ def load_bi_exchange_data(csv_path="bi.csv"):
 
 
 bi_df = load_bi_exchange_data("bi.csv")
+
 
 # ==========================================
 # 4. SIDEBAR BRANDING DENGAN KOTAK BERPUTAR
@@ -331,6 +339,7 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
 
+
 # ==========================================
 # 5. HALAMAN 1: HOME
 # ==========================================
@@ -353,11 +362,13 @@ def page_home():
 
     currencies = sorted(bi_df["base"].unique().tolist())
     default_idx = currencies.index("USD") if "USD" in currencies else 0
+
     col_f1, col_f2 = st.columns([1.2, 1])
     with col_f1:
         curr = st.selectbox("Pilih Mata Uang (Base):", currencies, index=default_idx, key="home_curr")
     sub = bi_df[bi_df["base"] == curr].sort_values("date_dt").reset_index(drop=True)
     dates = sub["date"].tolist()
+
     with col_f2:
         sel_date = st.selectbox("Pilih Tanggal Acuan:", dates, index=len(dates) - 1, key="home_date")
 
@@ -422,6 +433,7 @@ def page_home():
         )
 
     st.markdown("<br>", unsafe_allow_html=True)
+
     min_val = float(sub["mid"].min())
     max_val = float(sub["mid"].max())
     mean_val = float(sub["mid"].mean())
@@ -466,7 +478,7 @@ def page_home():
             height=300,
             margin=dict(l=20, r=20, t=40, b=20),
         )
-        st.plotly_chart(fig_gauge, use_container_width=True)
+        st.plotly_chart(fig_gauge, width="stretch")
         st.markdown("</div>", unsafe_allow_html=True)
 
     with col_right:
@@ -491,6 +503,7 @@ def page_home():
         )
 
     st.markdown("<br>", unsafe_allow_html=True)
+
     med_val = float(sub["mid"].median())
     std_val = float(sub["mid"].std())
     valid_ret = sub.dropna(subset=["daily_return_pct"])
@@ -558,10 +571,12 @@ def page_home():
         )
 
     st.markdown("<br>", unsafe_allow_html=True)
+
     st.markdown('<div class="glass-panel">', unsafe_allow_html=True)
     st.subheader(f"Tren Kurs Tengah & Moving Average 30 Hari ({curr}/IDR)")
     trend_df = sub.copy()
     trend_df["ma30"] = trend_df["mid"].rolling(30, min_periods=5).mean()
+
     fig_trend = go.Figure()
     fig_trend.add_trace(
         go.Scatter(
@@ -592,8 +607,9 @@ def page_home():
         margin=dict(l=15, r=15, t=20, b=15),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
     )
-    st.plotly_chart(fig_trend, use_container_width=True)
+    st.plotly_chart(fig_trend, width="stretch")
     st.markdown("</div>", unsafe_allow_html=True)
+
 
 # ==========================================
 # 6. HALAMAN 2: DATA & FILTER INTERAKTIF
@@ -614,6 +630,7 @@ def page_data():
 
     all_curr = sorted(bi_df["base"].unique().tolist())
     all_years = sorted(bi_df["tahun"].unique().tolist())
+
     c_f1, c_f2 = st.columns([1, 1.5])
     with c_f1:
         curr_sel = st.selectbox(
@@ -672,7 +689,7 @@ def page_data():
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown('<div class="glass-panel">', unsafe_allow_html=True)
     show_cols = ["date", "base", "quote", "buy", "sell", "mid", "spread", "spread_pct", "daily_return_pct"]
-    st.dataframe(df_filtered[show_cols], use_container_width=True, height=400)
+    st.dataframe(df_filtered[show_cols], width="stretch", height=400)
     st.markdown("</div>", unsafe_allow_html=True)
 
     csv_bytes = df_filtered[show_cols].to_csv(index=False).encode("utf-8")
@@ -682,6 +699,7 @@ def page_data():
         file_name=f"kurs_transaksi_{curr_sel.lower()}_kelompok_b.csv",
         mime="text/csv",
     )
+
 
 # ==========================================
 # 7. HALAMAN 3: VISUALISASI INTERAKTIF
@@ -710,6 +728,7 @@ def page_visualisasi():
     sub = bi_df[bi_df["base"] == curr].sort_values("date_dt").copy()
 
     tab1, tab2, tab3 = st.tabs(["Kurs Buy, Sell & Mid", "Pergerakan Spread", "Perbandingan Antar Mata Uang"])
+
     with tab1:
         st.markdown('<div class="glass-panel">', unsafe_allow_html=True)
         st.subheader(f"Pergerakan Kurs Buy, Sell, dan Mid ({curr}/IDR)")
@@ -726,7 +745,7 @@ def page_visualisasi():
             hovermode="x unified",
             height=450,
         )
-        st.plotly_chart(fig_bms, use_container_width=True)
+        st.plotly_chart(fig_bms, width="stretch")
         st.markdown("</div>", unsafe_allow_html=True)
 
     with tab2:
@@ -753,7 +772,7 @@ def page_visualisasi():
             hovermode="x unified",
             height=430,
         )
-        st.plotly_chart(fig_sp, use_container_width=True)
+        st.plotly_chart(fig_sp, width="stretch")
         st.markdown("</div>", unsafe_allow_html=True)
 
     with tab3:
@@ -776,15 +795,13 @@ def page_visualisasi():
             showlegend=False,
             height=430,
         )
-        st.plotly_chart(fig_bar, use_container_width=True)
+        st.plotly_chart(fig_bar, width="stretch")
         st.markdown("</div>", unsafe_allow_html=True)
+
 
 # ==========================================
 # 8. HALAMAN 4: PROFIL KELOMPOK B
 # ==========================================
-import base64
-import mimetypes
-
 PROFIL_CSS = """
 <style>
 .pf-ticker{overflow:hidden;white-space:nowrap;border-radius:50px;margin:-0.6rem 0 1.6rem;padding:8px 0;
@@ -825,7 +842,7 @@ PROFIL_CSS = """
 .pf-photo{position:relative;z-index:1;width:100%;height:100%;border-radius:50%;overflow:hidden;
   border:5px solid #0b132b;background:linear-gradient(135deg,#114b5f,#028090);
   display:flex;align-items:center;justify-content:center;font-size:2.6rem;font-weight:800;color:#fff}
-.pf-photo img{width:100%;height:100%;object-fit:cover}
+.pf-photo img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
 .pf-crown{position:absolute;z-index:2;top:-22px;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:1.8rem;
   filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));animation:pfFloat 4s ease-in-out infinite}
 
@@ -845,18 +862,28 @@ PROFIL_CSS = """
 </style>
 """
 
-# ---- EDIT DI SINI: nama, NIM, peran, tag tiap anggota ----
+# ---- EDIT DI SINI: nama, NIM, peran, tag, dan kata kunci nama file foto tiap anggota ----
+# "foto_keys" = potongan nama yang dicari di nama file foto (huruf besar/kecil tidak berpengaruh).
+# Contoh: file "syawal.jpg" atau "Nayla Syawal.png" otomatis masuk ke kartu Nayla Syawal Leva Mbolik.
 MEMBERS = [
     {"role": "Anggota 1", "name": "Cheryll Zahra Sofiarossa", "nim": "021002401012",
-     "job": "Koordinator & Analisis Data", "tags": ["Koordinasi", "Analisis", "Data"]},
+     "job": "Koordinator & Analisis Data", "tags": ["Koordinasi", "Analisis", "Data"],
+     "foto_keys": ["cheryll", "cheryl", "zahra", "sofiarossa"]},
     {"role": "Anggota 2", "name": "Putri Shalwa Ramadhanti", "nim": "021002401006",
-     "job": "Pengolahan Dataset & Python", "tags": ["Python", "Dataset", "Pandas"]},
+     "job": "Pengolahan Dataset & Python", "tags": ["Python", "Dataset", "Pandas"],
+     "foto_keys": ["shalwa", "salwa", "ramadhanti", "putri"]},
     {"role": "Anggota 3", "name": "Nayla Syawal Leva Mbolik", "nim": "021002401005",
-     "job": "Visualisasi & Desain UI", "tags": ["Plotly", "UI", "Desain"]},
+     "job": "Visualisasi & Desain UI", "tags": ["Plotly", "UI", "Desain"],
+     "foto_keys": ["syawal", "nayla", "leva", "mbolik"]},
     {"role": "Anggota 4", "name": "Arum Salsabila Putri", "nim": "021002405004",
-     "job": "Dokumentasi & Laporan", "tags": ["Dokumentasi", "Laporan", "Riset"]},
+     "job": "Dokumentasi & Laporan", "tags": ["Dokumentasi", "Laporan", "Riset"],
+     "foto_keys": ["arum", "salsabila"]},
 ]
-# Foto: simpan di folder foto/ dengan nama anggota1.jpg ... anggota4.jpg (boleh .jpeg / .png)
+
+# Folder foto yang dicari (urut prioritas). Folder Anda bernama "foto profile".
+FOTO_DIRS = ["foto profile", "foto_profile", "foto-profile", "fotoprofile", "foto"]
+FOTO_EXTS = (".jpg", ".jpeg", ".png", ".webp")
+
 SPARKS = [
     "0,32 20,26 40,30 60,14 80,20 100,6 120,12",
     "0,20 20,28 40,16 60,24 80,10 100,18 120,8",
@@ -865,20 +892,94 @@ SPARKS = [
 ]
 
 
-def _foto_uri(idx):
-    base = os.path.dirname(os.path.abspath(__file__))
-    for ext in ("jpg", "jpeg", "png", "webp"):
-        p = os.path.join(base, "foto", f"anggota{idx}.{ext}")
-        if os.path.exists(p):
-            mime = mimetypes.guess_type(p)[0] or "image/jpeg"
-            with open(p, "rb") as f:
-                return f"data:{mime};base64," + base64.b64encode(f.read()).decode()
-    return None
+def _base_dir():
+    return os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
+
+
+def _list_foto_files():
+    """Kumpulkan semua file gambar di folder foto profile."""
+    files = []
+    for d in FOTO_DIRS:
+        folder = os.path.join(_base_dir(), d)
+        if os.path.isdir(folder):
+            for fn in sorted(os.listdir(folder)):
+                if fn.lower().endswith(FOTO_EXTS):
+                    files.append(os.path.join(folder, fn))
+    return files
+
+
+def _match_foto_paths():
+    """
+    Cocokkan setiap file foto ke anggota berdasarkan nama file.
+    Kata kunci yang lebih spesifik dicek lebih dulu, sehingga 'putri' tidak
+    salah tertukar antara Putri Shalwa dan Arum Salsabila Putri.
+    """
+    files = _list_foto_files()
+    result = {}
+    used = set()
+
+    # Tahap 1: cari kata kunci per urutan prioritas (kata kunci ke-1, ke-2, dst.)
+    max_keys = max(len(m["foto_keys"]) for m in MEMBERS)
+    for level in range(max_keys):
+        for i, m in enumerate(MEMBERS, start=1):
+            if i in result or level >= len(m["foto_keys"]):
+                continue
+            key = m["foto_keys"][level].lower()
+            for p in files:
+                if p in used:
+                    continue
+                stem = os.path.splitext(os.path.basename(p))[0].lower()
+                if key in stem:
+                    # 'putri' muncul juga di nama Arum: lewati file yang jelas milik Arum
+                    if key == "putri" and any(k in stem for k in ("arum", "salsabila")):
+                        continue
+                    result[i] = p
+                    used.add(p)
+                    break
+
+    # Tahap 2 (cadangan): nama file anggota1.jpg ... anggota4.jpg
+    for i in range(1, len(MEMBERS) + 1):
+        if i in result:
+            continue
+        for p in files:
+            stem = os.path.splitext(os.path.basename(p))[0].lower().replace(" ", "")
+            if p not in used and stem == f"anggota{i}":
+                result[i] = p
+                used.add(p)
+                break
+    return result
+
+
+@st.cache_data(show_spinner=False)
+def _foto_uri_from_path(path, mtime):
+    """Ubah foto jadi data URI (diperkecil agar halaman tetap ringan)."""
+    try:
+        from PIL import Image, ImageOps
+
+        with Image.open(path) as img:
+            img = ImageOps.exif_transpose(img)  # perbaiki foto HP yang miring
+            img = img.convert("RGB")
+            img.thumbnail((420, 420))
+            buf = io.BytesIO()
+            img.save(buf, format="JPEG", quality=88)
+        return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+    except Exception:
+        mime = mimetypes.guess_type(path)[0] or "image/jpeg"
+        with open(path, "rb") as f:
+            return f"data:{mime};base64," + base64.b64encode(f.read()).decode()
+
+
+def _foto_uri(idx, foto_map):
+    path = foto_map.get(idx)
+    if not path:
+        return None
+    return _foto_uri_from_path(path, os.path.getmtime(path))
 
 
 def page_profil():
     st.markdown(PROFIL_CSS, unsafe_allow_html=True)
-    st.markdown("""
+    st.markdown(
+        """
 <div class="hero-box" style="padding:1.5rem 2rem;">
 <h2 class="hero-title" style="font-size:2rem;">Profil Kelompok B</h2>
 <p class="hero-subtitle">Mata Kuliah ELA6105 — Analisis Nilai Tukar / Kurs Transaksi Bank Indonesia</p>
@@ -886,13 +987,17 @@ def page_profil():
 <div class="pf-ticker"><div>
 <b>USD/IDR</b>◆<b>EUR/IDR</b>◆<b>JPY/IDR</b>◆<b>SGD/IDR</b>◆<b>GBP/IDR</b>◆<b>AUD/IDR</b>◆<b>CNY/IDR</b>◆<b>MYR/IDR</b>
 </div></div>
-""", unsafe_allow_html=True)
+""",
+        unsafe_allow_html=True,
+    )
+
+    foto_map = _match_foto_paths()
 
     cards = []
     for i, m in enumerate(MEMBERS, start=1):
-        uri = _foto_uri(i)
+        uri = _foto_uri(i, foto_map)
         initials = "".join(w[0] for w in m["name"].split()[:2]).upper()
-        photo = f'<img src="{uri}">' if uri else initials
+        photo = f'<img src="{uri}" alt="{m["name"]}">' if uri else initials
         ketua = i == 1
         crown = '<div class="pf-crown">👑</div>' if ketua else ""
         tags = "".join(f"<span>{t}</span>" for t in m["tags"])
@@ -910,9 +1015,18 @@ def page_profil():
             '<defs><linearGradient id="pfg"><stop offset="0" stop-color="#00f5a0"/>'
             '<stop offset="1" stop-color="#00d9f5"/></linearGradient></defs>'
             f'<polyline points="{SPARKS[i - 1]}"/></svg>'
-            '</div>'
+            "</div>"
         )
     st.markdown(f'<div class="pf-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
+
+    # Info kecil jika ada foto yang belum ketemu
+    missing = [m["name"] for i, m in enumerate(MEMBERS, start=1) if i not in foto_map]
+    if missing:
+        st.caption(
+            "Foto belum ditemukan untuk: " + ", ".join(missing)
+            + ". Pastikan file ada di folder `foto profile/` dan nama filenya memuat nama anggota."
+        )
+
 
 # ==========================================
 # 9. SISTEM NAVIGASI
