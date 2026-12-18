@@ -28,80 +28,278 @@ st.set_page_config(
 # ==========================================
 # 2. CUSTOM CSS & FRESH GRADIENT THEME
 # ==========================================
-def page_data():
-    st.markdown("""
-    <div class="hero-box" style="padding: 1.5rem 2rem;">
-        <h2 class="hero-title" style="font-size:2rem;">Eksplorasi Data Nilai Tukar / Kurs Transaksi</h2>
-        <p class="hero-subtitle">Filter, tinjau, dan unduh dataset nilai tukar harian (Buy, Sell, Mid, dan Spread) dari <b>bi.csv</b>.</p>
-    </div>
-    """, unsafe_allow_html=True)
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
 
-    if bi_df.empty:
-        st.warning("File `bi.csv` belum ditemukan.")
-        return
+html, body, [class*="css"] {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #ffffff;
+}
 
-    all_curr = sorted(bi_df["base"].unique().tolist())
-    all_years = sorted(bi_df["tahun"].unique().tolist())
+.stApp {
+    background: linear-gradient(135deg, #0b132b 0%, #0f2027 35%, #114b5f 70%, #028090 100%);
+    background-attachment: fixed;
+    color: #ffffff;
+}
 
-    c_f1, c_f2 = st.columns([1, 1.5])
-    with c_f1:
-        curr_sel = st.selectbox("Pilih Mata Uang (Base):", all_curr, index=all_curr.index("USD") if "USD" in all_curr else 0, key="data_curr")
-    with c_f2:
-        tahun_pilihan = st.multiselect(
-            "Filter Berdasarkan Tahun:",
-            options=all_years,
-            default=all_years[-3:] if len(all_years) >= 3 else all_years,
-            key="data_years"
-        )
+[data-testid="stSidebar"] {
+    background: rgba(11, 19, 43, 0.78) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border-right: 1px solid rgba(56, 239, 125, 0.25);
+    box-shadow: 6px 0 30px rgba(0, 0, 0, 0.45);
+}
 
-    df_filtered = bi_df[
-        (bi_df["base"] == curr_sel) & (bi_df["tahun"].isin(tahun_pilihan))
-    ].sort_values("date_dt", ascending=False).copy()
+[data-testid="stSidebar"] * {
+    color: #ffffff !important;
+}
 
-    max_mid_txt = f"{df_filtered['mid'].max():,.2f}" if not df_filtered.empty else "-"
-    min_mid_txt = f"{df_filtered['mid'].min():,.2f}" if not df_filtered.empty else "-"
+.hero-box {
+    background: linear-gradient(135deg, rgba(17, 153, 142, 0.28) 0%, rgba(56, 239, 125, 0.14) 50%, rgba(0, 210, 255, 0.22) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 24px;
+    padding: 2.2rem 2.5rem;
+    margin-bottom: 1.8rem;
+    backdrop-filter: blur(16px);
+    box-shadow:
+        0 20px 40px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 0 30px rgba(56, 239, 125, 0.15);
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
 
-    c_m1, c_m2, c_m3 = st.columns(3)
-    with c_m1:
-        st.markdown(f"""
-        <div class="metric-card">
-            <div class="card-label">Jumlah Observasi</div>
-            <div class="card-value">{len(df_filtered):,} Hari</div>
-        </div>
-        """, unsafe_allow_html=True)
-    with c_m2:
-        st.markdown(f"""
-        <div class="metric-card">
-            <div class="card-label">Kurs Tengah Tertinggi ({curr_sel})</div>
-            <div class="card-value">{max_mid_txt}</div>
-        </div>
-        """, unsafe_allow_html=True)
-    with c_m3:
-        st.markdown(f"""
-        <div class="metric-card">
-            <div class="card-label">Kurs Tengah Terendah ({curr_sel})</div>
-            <div class="card-value">{min_mid_txt}</div>
-        </div>
-        """, unsafe_allow_html=True)
+.hero-box:hover {
+    transform: translateY(-3px);
+    box-shadow:
+        0 28px 50px rgba(0, 0, 0, 0.45),
+        0 0 40px rgba(0, 210, 255, 0.3);
+}
 
-    st.markdown("<br>", unsafe_allow_html=True)
+.hero-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 50px;
+    background: linear-gradient(90deg, #00f5a0, #00d9f5);
+    color: #06283d !important;
+    -webkit-text-fill-color: #06283d !important;
+    font-weight: 800;
+    font-size: 0.78rem;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+    box-shadow: 0 4px 15px rgba(0, 245, 160, 0.4);
+}
 
-    st.markdown('<div class="glass-panel">', unsafe_allow_html=True)
-    show_cols = ["date", "base", "quote", "buy", "sell", "mid", "spread", "spread_pct", "daily_return_pct"]
-    st.dataframe(
-        df_filtered[show_cols],
-        width="stretch",
-        height=400
-    )
-    st.markdown('</div>', unsafe_allow_html=True)
+.hero-title {
+    font-size: 2.4rem;
+    font-weight: 800;
+    margin: 0;
+    background: linear-gradient(90deg, #ffffff 0%, #a5f3fc 50%, #6ee7b7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.15;
+}
 
-    csv_bytes = df_filtered[show_cols].to_csv(index=False).encode("utf-8")
-    st.download_button(
-        label="Unduh Data (CSV)",
-        data=csv_bytes,
-        file_name=f"kurs_transaksi_{curr_sel.lower()}_kelompok_b.csv",
-        mime="text/csv"
-    )
+.hero-subtitle {
+    color: #ffffff;
+    font-size: 1.05rem;
+    margin-top: 0.6rem;
+    margin-bottom: 0;
+}
+
+.metric-card {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05));
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    padding: 1.4rem 1.5rem;
+    backdrop-filter: blur(12px);
+    box-shadow:
+        0 12px 24px rgba(0, 0, 0, 0.3),
+        inset 0 1px 1px rgba(255, 255, 255, 0.3);
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+.metric-card:hover {
+    transform: translateY(-6px) scale(1.015);
+    border-color: rgba(0, 245, 160, 0.6);
+    box-shadow:
+        0 22px 35px rgba(0, 0, 0, 0.45),
+        0 0 22px rgba(0, 245, 160, 0.25);
+}
+
+.card-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+.card-value {
+    font-size: 1.95rem;
+    font-weight: 800;
+    margin: 0.35rem 0;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
+.card-delta {
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 12px;
+    display: inline-block;
+}
+
+.delta-up { background: rgba(251, 113, 133, 0.25); color: #ffffff; }
+.delta-stable { background: rgba(56, 239, 125, 0.25); color: #ffffff; }
+.delta-down { background: rgba(56, 189, 248, 0.25); color: #ffffff; }
+
+/* Kotak Berputar di Sidebar */
+.cube-scene {
+    width: 90px;
+    height: 90px;
+    perspective: 400px;
+    margin: 14px auto 18px auto;
+}
+
+.cube {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    animation: spinCube 9s infinite linear;
+}
+
+.cube-face {
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    background: linear-gradient(135deg, rgba(0, 245, 160, 0.35), rgba(0, 217, 245, 0.35));
+    border: 1.5px solid rgba(255, 255, 255, 0.65);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    box-shadow: 0 0 20px rgba(0, 245, 160, 0.3);
+    backdrop-filter: blur(4px);
+    text-align: center;
+    padding: 4px;
+}
+
+.front { transform: rotateY(0deg) translateZ(45px); }
+.back { transform: rotateY(180deg) translateZ(45px); }
+.right { transform: rotateY(90deg) translateZ(45px); }
+.left { transform: rotateY(-90deg) translateZ(45px); }
+.top { transform: rotateX(90deg) translateZ(45px); }
+.bottom { transform: rotateX(-90deg) translateZ(45px); }
+
+@keyframes spinCube {
+    0% { transform: rotateX(0deg) rotateY(0deg); }
+    100% { transform: rotateX(360deg) rotateY(360deg); }
+}
+
+.glass-panel {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 20px;
+    padding: 1.5rem;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    margin-bottom: 1.2rem;
+    color: #ffffff;
+}
+
+/* Paksa semua label, radio, selectbox, multiselect, dan number input berwarna putih */
+[data-testid="stWidgetLabel"],
+[data-testid="stWidgetLabel"] *,
+div[data-testid="stRadio"] label,
+div[data-testid="stRadio"] label *,
+div[data-testid="stNumberInput"] label,
+div[data-testid="stNumberInput"] label *,
+div[data-testid="stSelectbox"] label,
+div[data-testid="stSelectbox"] label *,
+div[data-testid="stMultiSelect"] label,
+div[data-testid="stMultiSelect"] label * {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    opacity: 1 !important;
+}
+
+/* Paksa teks st.metric menjadi putih */
+[data-testid="stMetric"],
+[data-testid="stMetric"] > div,
+[data-testid="stMetricLabel"],
+[data-testid="stMetricLabel"] *,
+[data-testid="stMetricValue"],
+[data-testid="stMetricValue"] *,
+[data-testid="stMetricDelta"],
+[data-testid="stMetricDelta"] *,
+div[data-testid="stMetric"],
+div[data-testid="stMetric"] * {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stMetric"] {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05));
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 18px;
+    padding: 1rem 1.2rem;
+    backdrop-filter: blur(12px);
+}
+
+div[data-testid="stSelectbox"] [data-baseweb="select"] > div,
+div[data-testid="stMultiSelect"] [data-baseweb="select"] > div {
+    background-color: rgba(15, 23, 42, 0.9) !important;
+    color: #ffffff !important;
+    border-color: rgba(125, 211, 252, 0.5) !important;
+}
+
+div[data-testid="stSelectbox"] [data-baseweb="select"] span,
+div[data-testid="stSelectbox"] [data-baseweb="select"] div,
+div[data-testid="stSelectbox"] svg,
+div[data-testid="stMultiSelect"] [data-baseweb="select"] span,
+div[data-testid="stMultiSelect"] [data-baseweb="select"] div,
+div[data-testid="stMultiSelect"] svg {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    fill: #ffffff !important;
+}
+
+div[data-testid="stNumberInput"] [data-baseweb="input"],
+div[data-testid="stNumberInput"] [data-baseweb="base-input"] {
+    background-color: rgba(15, 23, 42, 0.92) !important;
+    border: 1px solid rgba(125, 211, 252, 0.55) !important;
+}
+
+div[data-testid="stNumberInput"] input {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    background-color: transparent !important;
+    font-weight: 600 !important;
+}
+
+div[data-testid="stNumberInput"] button {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+footer { visibility: hidden; }
+.stDataFrame { border-radius: 15px; overflow: hidden; }
+</style>
+""", unsafe_allow_html=True)
+
+
 # ==========================================
 # 3. LOAD DATA KURS TRANSAKSI BI (bi.csv)
 # ==========================================
@@ -428,10 +626,33 @@ def page_data():
         (bi_df["base"] == curr_sel) & (bi_df["tahun"].isin(tahun_pilihan))
     ].sort_values("date_dt", ascending=False).copy()
 
-    col1, col2, col3 = st.columns(3)
-    col1.metric("Jumlah Observasi", f"{len(df_filtered):,} Hari")
-    col2.metric(f"Kurs Tengah Tertinggi ({curr_sel})", f"{df_filtered['mid'].max():,.2f}" if not df_filtered.empty else "-")
-    col3.metric(f"Kurs Tengah Terendah ({curr_sel})", f"{df_filtered['mid'].min():,.2f}" if not df_filtered.empty else "-")
+    max_mid_txt = f"{df_filtered['mid'].max():,.2f}" if not df_filtered.empty else "-"
+    min_mid_txt = f"{df_filtered['mid'].min():,.2f}" if not df_filtered.empty else "-"
+
+    c_m1, c_m2, c_m3 = st.columns(3)
+    with c_m1:
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="card-label">Jumlah Observasi</div>
+            <div class="card-value">{len(df_filtered):,} Hari</div>
+        </div>
+        """, unsafe_allow_html=True)
+    with c_m2:
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="card-label">Kurs Tengah Tertinggi ({curr_sel})</div>
+            <div class="card-value">{max_mid_txt}</div>
+        </div>
+        """, unsafe_allow_html=True)
+    with c_m3:
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="card-label">Kurs Tengah Terendah ({curr_sel})</div>
+            <div class="card-value">{min_mid_txt}</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
 
     st.markdown('<div class="glass-panel">', unsafe_allow_html=True)
     show_cols = ["date", "base", "quote", "buy", "sell", "mid", "spread", "spread_pct", "daily_return_pct"]
