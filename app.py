@@ -233,6 +233,28 @@ div[data-testid="stMultiSelect"] label * {
     opacity: 1 !important;
 }
 
+/* Paksa teks st.metric (Page 2 Data & lainnya) menjadi putih */
+[data-testid="stMetric"],
+[data-testid="stMetric"] > div,
+[data-testid="stMetricLabel"],
+[data-testid="stMetricLabel"] *,
+[data-testid="stMetricValue"],
+[data-testid="stMetricValue"] *,
+[data-testid="stMetricDelta"],
+[data-testid="stMetricDelta"] * {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stMetric"] {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05));
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 18px;
+    padding: 1rem 1.2rem;
+    backdrop-filter: blur(12px);
+}
+
 div[data-testid="stSelectbox"] [data-baseweb="select"] > div,
 div[data-testid="stMultiSelect"] [data-baseweb="select"] > div {
     background-color: rgba(15, 23, 42, 0.9) !important;
